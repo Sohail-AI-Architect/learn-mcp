@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "wrangler dev",
     "typecheck": "wrangler types && tsc",
-    "test": "npm run typecheck",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "deploy": "wrangler deploy"
   },
   "dependencies": {
@@ -15,8 +16,10 @@
     "zod": "^4.0.0"
   },
   "devDependencies": {
+    "@cloudflare/vitest-plugin": "^1.11.2",
     "@types/node": "^22.0.0",
     "typescript": "^7.0.0",
+    "vitest": "^5.1.2",
     "wrangler": "^4.0.0"
   },
   "allowScripts": {
