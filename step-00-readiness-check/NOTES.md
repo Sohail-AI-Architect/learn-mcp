@@ -2,10 +2,10 @@
 
 ## Tool versions
 
-- node: v22.23.5 (**below the required 24.22.1; upgrade before Step 01**)
-- npm: 10.9.9
-- git: git version 2.34.1
-- npx wrangler: not checked. `npx wrangler --version` failed with `npm error 403` (a package version blocked by the security policy). Retry after fixing network or npm policy.
+- node: v24.23.0
+- npm: 11.21.3
+- git: 2.56.1.windows.2
+- npx wrangler: 4.173.0
 
 ## Readiness checks
 

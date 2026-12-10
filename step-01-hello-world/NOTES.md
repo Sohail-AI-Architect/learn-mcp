@@ -39,7 +39,7 @@ To inspect it locally, point the MCP Inspector at `http://localhost:8787/mcp`.
 
 ## Practice
 
-Practice: add your answers here, for example `1 B, 2 D, 3 A, ...`
+Practice: 1 B, 2 D, 3 A, 4 C, 5 A, 6 C, 7 B, 8 D, 9 B, 10 C, 11 D, 12 C, 13 A, 14 A, 15 D
 
 ## Reflection
 

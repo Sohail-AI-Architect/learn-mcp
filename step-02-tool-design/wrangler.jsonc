@@ -1,0 +1,8 @@
+{
+  // Worker name matches AGENTS.md: learn-mcp-step-02, so it deploys beside later steps.
+  "name": "learn-mcp-step-02",
+  "main": "src/index.ts",
+  // Set to the day the step is created, in UTC.
+  "compatibility_date": "2026-12-10"
+  // No nodejs_compat flag: Node.js compatibility is on by default from 2026-08-04.
+}

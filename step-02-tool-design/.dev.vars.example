@@ -1,0 +1,2 @@
+# Copy to .dev.vars for local values. Step 02 needs no secrets yet.
+# Example for later steps: SOME_API_KEY=replace-me
