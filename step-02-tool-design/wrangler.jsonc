@@ -3,6 +3,14 @@
   "name": "learn-mcp-step-02",
   "main": "src/index.ts",
   // Set to the day the step is created, in UTC.
-  "compatibility_date": "2026-12-10"
+  "compatibility_date": "2026-12-10",
+  // The notes live here, one key per note. This step gets its own namespace so
+  // step 02's notes never mix with step 03's or step 04's.
+  "kv_namespaces": [
+    {
+      "binding": "NOTES",
+      "id": "365c5eb9d7a14f1d9715a1dbbbb69dbd"
+    }
+  ]
   // No nodejs_compat flag: Node.js compatibility is on by default from 2026-08-04.
 }
