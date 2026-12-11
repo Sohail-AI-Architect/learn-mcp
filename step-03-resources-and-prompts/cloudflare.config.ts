@@ -12,11 +12,11 @@ export default defineConfig({
 		compatibilityDate: "2026-12-11",
 		entrypoint: "src/index.ts",
 		env: {
-			// TODO(step-03): this is still step 02's namespace, kept only until
-			// phase 4 creates learn-mcp-step-03-notes. Replace the id before
-			// deploying, so the two steps never share notes.
+			// This step's own namespace (learn-mcp-step-03-notes). An earlier
+			// step keeps its own, so notes written while testing this step never
+			// appear in the step 02 server that is still deployed and graded.
 			NOTES: bindings.kv({
-				id: "365c5eb9d7a14f1d9715a1dbbbb69dbd",
+				id: "41b4bdaa84b84c718f45516906f72f63",
 			}),
 		},
 	},
