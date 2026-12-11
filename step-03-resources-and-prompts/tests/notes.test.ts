@@ -3,8 +3,20 @@ import { describe, expect, it } from "vitest";
 
 // The Worker's own fetch handler, reached through the runtime rather than by
 // importing src/index.ts, so every test exercises the deployed shape and the
-// real NOTES binding from wrangler.jsonc.
+// real NOTES binding from cloudflare.config.ts.
 const ENDPOINT = "https://example.com/mcp";
+
+// The generated types mark the entry module's `default` export as optional,
+// because cloudflare.config.ts names the entry point by path and cf cannot infer
+// its shape from a string. This Worker cannot serve anything without it, so fail
+// with a readable message rather than asserting on every call.
+function mainWorker() {
+  const handler = exports.default;
+  if (handler === undefined) {
+    throw new Error("src/index.ts must export a default object with a fetch method.");
+  }
+  return handler;
+}
 
 type TextPart = { type: string; text?: string };
 
@@ -24,7 +36,7 @@ type Created = { id: string; title: string; createdAt: string; updatedAt: string
 type WholeNote = { id: string; title: string; body: string; tags: string[]; createdAt: string; updatedAt: string };
 
 async function rpc(payload: unknown): Promise<JsonRpcReply> {
-  const response = await exports.default.fetch(
+  const response = await mainWorker().fetch(
     new Request(ENDPOINT, {
       method: "POST",
       headers: {

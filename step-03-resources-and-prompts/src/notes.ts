@@ -1,7 +1,7 @@
 import { env } from "cloudflare:workers";
 import { z } from "zod";
 
-// The notes live in Workers KV, bound as NOTES in wrangler.jsonc. Nothing is
+// The notes live in Workers KV, bound as NOTES in cloudflare.config.ts. Nothing is
 // kept in module scope: Cloudflare may answer the next call with a different
 // copy of this Worker, so a Map here would lose data the moment traffic grows.
 
@@ -70,7 +70,7 @@ function notes(): KVNamespace {
   // Reached only if the binding is missing, which is a deployment mistake, not
   // something the model can fix. Say so plainly instead of failing obscurely.
   if (!env.NOTES) {
-    throw new Error("The NOTES Workers KV binding is missing. Add it to wrangler.jsonc, then run `npm run typecheck` so the Env type picks it up.");
+    throw new Error("The NOTES Workers KV binding is missing. Add it to cloudflare.config.ts, then run `npm run typecheck` so the Env type picks it up.");
   }
   return env.NOTES;
 }
