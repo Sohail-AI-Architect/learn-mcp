@@ -1,0 +1,17 @@
+{
+  // Worker name matches AGENTS.md: learn-mcp-step-03, so it deploys beside later steps.
+  "name": "learn-mcp-step-03",
+  "main": "src/index.ts",
+  // Set to the day the step is created, in UTC.
+  "compatibility_date": "2026-12-11",
+  // TODO(step-03): this is step 02's namespace, kept only so the copy builds.
+  // Replace the id with this step's own `learn-mcp-step-03-notes` namespace
+  // before deploying, so the two steps never share notes.
+  "kv_namespaces": [
+    {
+      "binding": "NOTES",
+      "id": "365c5eb9d7a14f1d9715a1dbbbb69dbd"
+    }
+  ]
+  // No nodejs_compat flag: Node.js compatibility is on by default from 2026-08-04.
+}

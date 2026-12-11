@@ -1,0 +1,194 @@
+import { exports } from "cloudflare:workers";
+import { describe, expect, it } from "vitest";
+
+// The Worker's own fetch handler, reached through the runtime rather than by
+// importing src/index.ts, so every test exercises the deployed shape and the
+// real NOTES binding from wrangler.jsonc.
+const ENDPOINT = "https://example.com/mcp";
+
+type TextPart = { type: string; text?: string };
+
+type JsonRpcReply = {
+  result?: {
+    content?: TextPart[];
+    structuredContent?: unknown;
+    isError?: boolean;
+    tools?: Array<{ name: string; annotations?: Record<string, unknown> }>;
+  };
+  error?: { code: number; message: string };
+};
+
+type NoteSummary = { id: string; title: string; excerpt: string; tags: string[]; updatedAt: string };
+type Listed = { notes: NoteSummary[]; nextCursor: string | null; total: number };
+type Created = { id: string; title: string; createdAt: string; updatedAt: string };
+type WholeNote = { id: string; title: string; body: string; tags: string[]; createdAt: string; updatedAt: string };
+
+async function rpc(payload: unknown): Promise<JsonRpcReply> {
+  const response = await exports.default.fetch(
+    new Request(ENDPOINT, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        accept: "application/json, text/event-stream",
+      },
+      body: JSON.stringify(payload),
+    }),
+  );
+  expect(response.status).toBe(200);
+
+  // createMcpHandler answers as server-sent events: one `data:` line per message.
+  const body = await response.text();
+  const dataLine = body.split("\n").find((line) => line.startsWith("data: "));
+  expect(dataLine).toBeDefined();
+  return JSON.parse(dataLine!.slice("data: ".length)) as JsonRpcReply;
+}
+
+async function callTool(name: string, args: Record<string, unknown>): Promise<JsonRpcReply> {
+  return rpc({ jsonrpc: "2.0", id: nextId(), method: "tools/call", params: { name, arguments: args } });
+}
+
+let counter = 0;
+function nextId(): number {
+  counter += 1;
+  return counter;
+}
+
+async function createNote(title: string, body = "Called Ali at Karachi Foods, wants a price list on Friday."): Promise<Created> {
+  const reply = await callTool("create_note", { title, body, tags: ["karachi"] });
+  expect(reply.error).toBeUndefined();
+  return reply.result!.structuredContent as Created;
+}
+
+describe("notes tools", () => {
+  it("saves a note and reads the whole note back", async () => {
+    const created = await createNote("Karachi Foods price list");
+
+    const reply = await callTool("get_note", { id: created.id });
+    expect(reply.error).toBeUndefined();
+    expect(reply.result?.isError).toBeUndefined();
+
+    const note = reply.result!.structuredContent as WholeNote;
+    expect(note.title).toBe("Karachi Foods price list");
+    expect(note.body).toContain("price list on Friday");
+    expect(note.tags).toEqual(["karachi"]);
+  });
+
+  it("lists summaries without the note body", async () => {
+    await createNote("Summary shape check", "A body that must not appear in a list result.");
+
+    const reply = await callTool("list_notes", { limit: 50 });
+    const listed = reply.result!.structuredContent as Listed;
+
+    expect(listed.notes.length).toBeGreaterThan(0);
+    const summary = listed.notes.find((note) => note.title === "Summary shape check");
+    expect(summary).toBeDefined();
+    expect(summary).not.toHaveProperty("body");
+    expect(summary!.excerpt).toContain("A body that must not appear");
+  });
+
+  it("pages through notes without repeating one", async () => {
+    await createNote("Page test one");
+    await createNote("Page test two");
+    await createNote("Page test three");
+
+    const first = (await callTool("list_notes", { limit: 2 })).result!.structuredContent as Listed;
+    expect(first.notes).toHaveLength(2);
+    expect(first.nextCursor).not.toBeNull();
+
+    const second = (await callTool("list_notes", { limit: 2, cursor: first.nextCursor! })).result!
+      .structuredContent as Listed;
+
+    const firstIds = new Set(first.notes.map((note) => note.id));
+    for (const note of second.notes) {
+      expect(firstIds.has(note.id)).toBe(false);
+    }
+  });
+
+  it("answers newest first by default and oldest first on request", async () => {
+    const older = await createNote("Order test older");
+    // Ids and timestamps have millisecond precision, so a short pause makes the
+    // order unambiguous instead of leaving two notes in the same millisecond.
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    const newer = await createNote("Order test newer");
+
+    const newest = (await callTool("list_notes", { limit: 50, sort: "newest" })).result!.structuredContent as Listed;
+    const oldest = (await callTool("list_notes", { limit: 50, sort: "oldest" })).result!.structuredContent as Listed;
+
+    const newestIds = newest.notes.map((note) => note.id);
+    const oldestIds = oldest.notes.map((note) => note.id);
+    expect(newestIds.indexOf(newer.id)).toBeGreaterThanOrEqual(0);
+    expect(newestIds.indexOf(older.id)).toBeGreaterThanOrEqual(0);
+    expect(newestIds.indexOf(newer.id)).toBeLessThan(newestIds.indexOf(older.id));
+    expect(oldestIds.indexOf(older.id)).toBeLessThan(oldestIds.indexOf(newer.id));
+  });
+
+  it("returns a recoverable error for an id that matches no note", async () => {
+    const reply = await callTool("get_note", { id: "20990101000000000-deadbeef" });
+
+    expect(reply.error).toBeUndefined();
+    expect(reply.result?.isError).toBe(true);
+    const text = reply.result!.content![0].text!;
+    expect(text).toContain("list_notes");
+  });
+
+  it("refuses an empty title before the handler runs", async () => {
+    const reply = await callTool("create_note", { title: "   ", body: "Body is fine." });
+
+    // The SDK checks the schema before our handler, so the bad call comes back
+    // as a result the model can read and correct, never as a stored note.
+    expect(reply.result?.isError).toBe(true);
+    expect(reply.result!.content![0].text).toContain("Input validation error");
+
+    const listed = (await callTool("list_notes", { limit: 50 })).result!.structuredContent as Listed;
+    expect(listed.notes.some((note) => note.excerpt.includes("Body is fine."))).toBe(false);
+  });
+
+  it("refuses a sort value that is not in the enum", async () => {
+    const reply = await callTool("list_notes", { sort: "recent" });
+
+    expect(reply.result?.isError).toBe(true);
+    // The message names the values that do work, which is what lets the model
+    // retry correctly instead of inventing another guess.
+    expect(reply.result!.content![0].text).toContain("newest");
+    expect(reply.result!.content![0].text).toContain("oldest");
+  });
+
+  it("deletes a note and then reports it missing", async () => {
+    const created = await createNote("Delete me");
+
+    const deleted = await callTool("delete_note", { id: created.id });
+    expect(deleted.result?.isError).toBeUndefined();
+    expect((deleted.result!.structuredContent as { deleted: boolean }).deleted).toBe(true);
+
+    const again = await callTool("get_note", { id: created.id });
+    expect(again.result?.isError).toBe(true);
+  });
+
+  it("keeps concurrent creates apart", async () => {
+    // Statelessness: twenty calls at once must each get their own note, because
+    // they are answered from KV and not from one shared object.
+    const titles = Array.from({ length: 20 }, (_, i) => `Concurrent note ${i + 1}`);
+    const created = await Promise.all(titles.map((title) => createNote(title)));
+
+    const uniqueIds = new Set(created.map((note) => note.id));
+    expect(uniqueIds.size).toBe(titles.length);
+
+    const listed = (await callTool("list_notes", { limit: 50, sort: "newest" })).result!.structuredContent as Listed;
+    const listedTitles = new Set(listed.notes.map((note) => note.title));
+    for (const title of titles) {
+      expect(listedTitles.has(title)).toBe(true);
+    }
+  });
+
+  it("tells hosts which tools only read and which one destroys data", async () => {
+    const reply = await rpc({ jsonrpc: "2.0", id: nextId(), method: "tools/list", params: {} });
+    const tools = reply.result!.tools!;
+    const byName = new Map(tools.map((tool) => [tool.name, tool] as const));
+
+    expect([...byName.keys()].sort()).toEqual(["create_note", "delete_note", "get_note", "list_notes"]);
+    expect(byName.get("list_notes")!.annotations?.readOnlyHint).toBe(true);
+    expect(byName.get("get_note")!.annotations?.readOnlyHint).toBe(true);
+    expect(byName.get("create_note")!.annotations?.readOnlyHint).toBe(false);
+    expect(byName.get("delete_note")!.annotations?.destructiveHint).toBe(true);
+  });
+});
