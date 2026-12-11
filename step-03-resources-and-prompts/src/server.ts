@@ -1,4 +1,4 @@
-import { McpServer } from "@modelcontextprotocol/server";
+import { McpServer, ResourceNotFoundError, ResourceTemplate } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import {
   InvalidCursorError,
@@ -10,6 +10,7 @@ import {
   createNote,
   deleteNote,
   getNote,
+  listAllNoteSummaries,
   listNotes,
   noteSchema,
   noteSummarySchema,
@@ -20,8 +21,12 @@ import {
  * registered here, but no request data is kept in module scope: the notes are
  * read from KV on each call (AGENTS.md: never keep data in a Worker's memory
  * between requests).
+ *
+ * `onNotesChanged` publishes through the handler's subscription bus, which is
+ * the only thing that reaches an open `subscriptions/listen` stream: this
+ * per-request server has no connection of its own.
  */
-export function createServer(): McpServer {
+export function createServer(onNotesChanged: () => void = () => {}): McpServer {
   const server = new McpServer({ name: "learn-mcp-step-03", version: "0.1.0" });
 
   server.registerTool(
@@ -149,6 +154,9 @@ export function createServer(): McpServer {
     async ({ title, body, tags }) => {
       try {
         const note = await createNote({ title, body, tags });
+        // The set of attachable resources changed. Publish before returning so a
+        // client that re-lists on the notification sees the new note.
+        onNotesChanged();
         return {
           content: [{ type: "text", text: `Saved note "${note.title}" with id ${note.id}.` }],
           structuredContent: {
@@ -187,6 +195,8 @@ export function createServer(): McpServer {
     async ({ id }) => {
       try {
         const note = await deleteNote(id);
+        // A resource the client could attach has gone away.
+        onNotesChanged();
         return {
           content: [{ type: "text", text: `Deleted the note "${note.title}" (${note.id}). It cannot be restored.` }],
           structuredContent: { id: note.id, title: note.title, deleted: true },
@@ -194,6 +204,93 @@ export function createServer(): McpServer {
       } catch (error) {
         return failure(error);
       }
+    },
+  );
+
+  const noteTemplate = new ResourceTemplate("note://{id}", {
+    // The SDK merges this list into resources/list, so a host can offer the
+    // notes for attaching without the user knowing an id first.
+    list: async () => {
+      const notes = await listAllNoteSummaries();
+      return {
+        resources: notes.map((note) => ({
+          uri: `note://${note.id}`,
+          name: note.title,
+          title: note.title,
+          description: note.excerpt,
+          mimeType: "text/plain",
+        })),
+      };
+    },
+  });
+
+  server.registerResource(
+    "note",
+    noteTemplate,
+    {
+      title: "Account notes",
+      description: "One resource per note. Note ids are URL-safe, so note://<id> reads back exactly the URI the client listed.",
+      mimeType: "text/plain",
+    },
+    async (uri, { id }) => {
+      // A template variable can repeat (?id=a&id=b); one note id is expected.
+      const noteId = Array.isArray(id) ? id[0] : id;
+      try {
+        const note = await getNote(noteId);
+        return {
+          contents: [
+            {
+              uri: uri.href,
+              mimeType: "text/plain",
+              text: `"${note.title}" (last changed ${note.updatedAt}${note.tags.length > 0 ? `; tags: ${note.tags.join(", ")}` : ""})\n\n${note.body}`,
+            },
+          ],
+        };
+      } catch (error) {
+        if (error instanceof NoteNotFoundError) {
+          // The spec's resource-not-found error (-32602 with data.uri), so a
+          // client can tell a stale id from a server fault and refresh its list.
+          throw new ResourceNotFoundError(uri.href);
+        }
+        throw error;
+      }
+    },
+  );
+
+  server.registerPrompt(
+    "summarize_notes",
+    {
+      title: "Summarize notes",
+      description:
+        "Give the rep a short summary of their notes, grouped by customer with follow-ups at the end, optionally only the notes carrying one tag. The model reads the notes itself, through the notes tools or their note:// resources.",
+      argsSchema: z.object({
+        tag: z
+          .string()
+          .trim()
+          .min(1)
+          .max(MAX_TAG_LENGTH)
+          .optional()
+          .describe('Only include notes that carry this tag, for example "karachi". Leave it out to summarize every note.'),
+      }),
+    },
+    ({ tag }) => {
+      const scope = tag === undefined ? "all of my account notes" : `my account notes tagged "${tag}"`;
+      return {
+        description: `Summarize ${scope}`,
+        messages: [
+          {
+            role: "user" as const,
+            content: {
+              type: "text" as const,
+              text:
+                `Summarize ${scope}. ` +
+                "Use list_notes first to see the summaries and ids, then read the notes that matter with get_note or by reading their note:// resource. " +
+                (tag === undefined ? "" : `Only include notes whose tags contain "${tag}", and tell me if none do. `) +
+                "Group what you find by customer, then finish with a short list of follow-ups and anything that looks overdue.",
+            },
+          },
+        ],
+      };
     },
   );
 

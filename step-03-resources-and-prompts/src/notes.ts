@@ -180,17 +180,14 @@ function decodeCursor(cursor: string | undefined): number {
   return offset;
 }
 
-export async function listNotes(options: {
-  limit: number;
-  cursor?: string;
-  sort: "newest" | "oldest";
-}): Promise<ListNotesResult> {
-  const offset = decodeCursor(options.cursor);
-
-  // KV lists keys in ascending order and offers no reverse option, so we read
-  // the key set (names and metadata only, never the bodies), sort it in this
-  // copy of the Worker, then take one page. That is fine at notes-demo scale;
-  // step 5 moves business data to Postgres, where ordering and paging belong.
+/**
+ * Every note summary in the requested order, from one KV scan. KV lists keys in
+ * ascending order and offers no reverse option, so we read the key set (names
+ * and metadata only, never the bodies) and sort it in this copy of the Worker,
+ * then the caller takes what it needs. That is fine at notes-demo scale; step 5
+ * moves business data to Postgres, where ordering and paging belong.
+ */
+async function orderedSummaries(sort: "newest" | "oldest"): Promise<NoteSummary[]> {
   const collected: KVNamespaceListKey<NoteMetadata>[] = [];
   let kvCursor: string | undefined;
   for (;;) {
@@ -214,20 +211,38 @@ export async function listNotes(options: {
     .filter((key): key is KVNamespaceListKey<NoteMetadata> & { metadata: NoteMetadata } => key.metadata !== undefined)
     .sort((a, b) => a.metadata.updatedAt.localeCompare(b.metadata.updatedAt));
 
-  if (options.sort === "newest") {
+  if (sort === "newest") {
     ordered.reverse();
   }
 
-  const pageItems = ordered.slice(offset, offset + options.limit);
-  const summaries: NoteSummary[] = pageItems.map((key) => ({
+  return ordered.map((key) => ({
     id: key.name.slice(NOTE_PREFIX.length),
     ...key.metadata,
   }));
+}
 
-  const nextOffset = offset + summaries.length;
+export async function listNotes(options: {
+  limit: number;
+  cursor?: string;
+  sort: "newest" | "oldest";
+}): Promise<ListNotesResult> {
+  const offset = decodeCursor(options.cursor);
+  const ordered = await orderedSummaries(options.sort);
+
+  const pageItems = ordered.slice(offset, offset + options.limit);
+  const nextOffset = offset + pageItems.length;
   return {
-    notes: summaries,
+    notes: pageItems,
     nextCursor: nextOffset < ordered.length ? encodeCursor(nextOffset) : null,
     total: ordered.length,
   };
+}
+
+/**
+ * Every note summary, newest first. `resources/list` in SDK 2.4 returns a single
+ * unpaged result (it ignores the client's cursor), so the resource list needs the
+ * whole set rather than a page.
+ */
+export async function listAllNoteSummaries(): Promise<NoteSummary[]> {
+  return orderedSummaries("newest");
 }

@@ -6,6 +6,11 @@ import { describe, expect, it } from "vitest";
 // real NOTES binding from cloudflare.config.ts.
 const ENDPOINT = "https://example.com/mcp";
 
+// The list-changed notification (create or delete of a note) is not asserted
+// here: the Workers runtime forbids reading a live response body stream
+// created by the Worker's own handler, so a subscriptions/listen stream
+// cannot be held open from a test. The step's two-curl demo covers it.
+
 // The generated types mark the entry module's `default` export as optional,
 // because cloudflare.config.ts names the entry point by path and cf cannot infer
 // its shape from a string. This Worker cannot serve anything without it, so fail
@@ -26,8 +31,14 @@ type JsonRpcReply = {
     structuredContent?: unknown;
     isError?: boolean;
     tools?: Array<{ name: string; annotations?: Record<string, unknown> }>;
+    resources?: Array<{ uri: string; name: string; description?: string; mimeType?: string }>;
+    resourceTemplates?: Array<{ uriTemplate: string; name: string }>;
+    prompts?: Array<{ name: string; description?: string; arguments?: Array<{ name: string; required?: boolean }> }>;
+    messages?: Array<{ role: string; content: { type: string; text?: string } }>;
+    description?: string;
+    contents?: Array<{ uri: string; text?: string; mimeType?: string }>;
   };
-  error?: { code: number; message: string };
+  error?: { code: number; message: string; data?: { uri?: string } };
 };
 
 type NoteSummary = { id: string; title: string; excerpt: string; tags: string[]; updatedAt: string };
@@ -202,5 +213,80 @@ describe("notes tools", () => {
     expect(byName.get("get_note")!.annotations?.readOnlyHint).toBe(true);
     expect(byName.get("create_note")!.annotations?.readOnlyHint).toBe(false);
     expect(byName.get("delete_note")!.annotations?.destructiveHint).toBe(true);
+  });
+});
+
+describe("resources and prompts", () => {
+  it("lists note://{id} as a resource template", async () => {
+    const reply = await rpc({ jsonrpc: "2.0", id: nextId(), method: "resources/templates/list", params: {} });
+    expect(reply.error).toBeUndefined();
+    expect(reply.result!.resourceTemplates!.map((template) => template.uriTemplate)).toContain("note://{id}");
+  });
+
+  it("publishes each note as a resource with its URI, title and excerpt", async () => {
+    const created = await createNote("Resource on the shelf", "Pick this up when the buyer calls.");
+
+    const reply = await rpc({ jsonrpc: "2.0", id: nextId(), method: "resources/list", params: {} });
+    expect(reply.error).toBeUndefined();
+
+    const resource = reply.result!.resources!.find((entry) => entry.uri === `note://${created.id}`);
+    expect(resource).toBeDefined();
+    expect(resource!.name).toBe("Resource on the shelf");
+    expect(resource!.description).toContain("Pick this up");
+    expect(resource!.mimeType).toBe("text/plain");
+  });
+
+  it("reads a note's text back from its resource URI", async () => {
+    const created = await createNote("Read me as a resource", "The whole body, including the price list.");
+
+    const reply = await rpc({
+      jsonrpc: "2.0",
+      id: nextId(),
+      method: "resources/read",
+      params: { uri: `note://${created.id}` },
+    });
+    expect(reply.error).toBeUndefined();
+    expect(reply.result!.contents![0].uri).toBe(`note://${created.id}`);
+    expect(reply.result!.contents![0].text).toContain("Read me as a resource");
+    expect(reply.result!.contents![0].text).toContain("The whole body");
+  });
+
+  it("answers a resource URI for a missing note as resource-not-found", async () => {
+    const uri = "note://20990101000000000-deadbeef";
+    const reply = await rpc({ jsonrpc: "2.0", id: nextId(), method: "resources/read", params: { uri } });
+
+    expect(reply.error).toBeDefined();
+    expect(reply.error!.message).toContain(uri);
+  });
+
+  it("offers summarize_notes with an optional tag", async () => {
+    const reply = await rpc({ jsonrpc: "2.0", id: nextId(), method: "prompts/list", params: {} });
+    const prompt = reply.result!.prompts!.find((entry) => entry.name === "summarize_notes");
+    expect(prompt).toBeDefined();
+    const tag = prompt!.arguments!.find((argument) => argument.name === "tag");
+    expect(tag).toBeDefined();
+    expect(tag!.required).toBeFalsy();
+  });
+
+  it("renders summarize_notes with and without a tag", async () => {
+    const withoutTag = await rpc({
+      jsonrpc: "2.0",
+      id: nextId(),
+      method: "prompts/get",
+      params: { name: "summarize_notes", arguments: {} },
+    });
+    const withoutText = withoutTag.result!.messages![0].content.text!;
+    expect(withoutText).toContain("list_notes");
+    expect(withoutText).toContain("note://");
+
+    const withTag = await rpc({
+      jsonrpc: "2.0",
+      id: nextId(),
+      method: "prompts/get",
+      params: { name: "summarize_notes", arguments: { tag: "karachi" } },
+    });
+    const withText = withTag.result!.messages![0].content.text!;
+    expect(withText).toContain('"karachi"');
+    expect(withText).not.toBe(withoutText);
   });
 });
