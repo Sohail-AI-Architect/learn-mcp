@@ -1,6 +1,6 @@
-# Step 02 notes
-
 https://learn-mcp-step-02.raziasohail1987.workers.dev/mcp
+
+# Step 02 notes
 
 ## What this server is
 
