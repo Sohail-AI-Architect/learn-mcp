@@ -1,0 +1,8 @@
+﻿BETTER_AUTH_SECRET=replace-with-a-random-32-char-secret
+BETTER_AUTH_URL=http://localhost:8787
+# Local only: production keeps this in a Worker secret (cf workers secrets update DATABASE_URL).
+DATABASE_URL=postgresql://user:password@host/dbname?sslmode=require
+# Local only: the separate branch the integration tests own (npm run test:db).
+TEST_DATABASE_URL=postgresql://user:password@host/test-dbname?sslmode=require
+# Local only: the production branch, used to apply migrations (npm run db:migrate:prod).
+PROD_DATABASE_URL=postgresql://user:password@host/prod-dbname?sslmode=require
