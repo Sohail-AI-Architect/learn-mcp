@@ -1,0 +1,25 @@
+BETTER_AUTH_SECRET=replace-with-a-random-32-char-secret
+BETTER_AUTH_URL=http://localhost:8787
+
+# Owner role (neondb_owner). Runs migrations, seeds and the schema tests, so it
+# needs DDL rights. Never give this connection string to the Worker.
+DATABASE_URL_ADMIN=postgresql://neondb_owner:password@host/dev-dbname?sslmode=require
+TEST_DATABASE_URL=postgresql://neondb_owner:password@host/test-dbname?sslmode=require
+PROD_DATABASE_URL_ADMIN=postgresql://neondb_owner:password@host/prod-dbname?sslmode=require
+
+# Connector role (learn_mcp_connector, NOBYPASSRLS). What the Worker and the
+# data-matrix tests use: business rows only, no DDL, no TRUNCATE.
+DATABASE_URL=postgresql://learn_mcp_connector:password@host/dev-dbname?sslmode=require
+TEST_DATABASE_URL_CONNECTOR=postgresql://learn_mcp_connector:password@host/test-dbname?sslmode=require
+PROD_DATABASE_URL=postgresql://learn_mcp_connector:password@host/prod-dbname?sslmode=require
+
+# Dedicated enterprise DB (same branches/roles, separate database name)
+DATABASE_URL_ADMIN_DEDICATED=postgresql://neondb_owner:password@host/dev-dedicated-db?sslmode=require
+TEST_DATABASE_URL_DEDICATED=postgresql://neondb_owner:password@host/test-dedicated-db?sslmode=require
+PROD_DATABASE_URL_ADMIN_DEDICATED=postgresql://neondb_owner:password@host/prod-dedicated-db?sslmode=require
+DATABASE_URL_DEDICATED=postgresql://learn_mcp_connector:password@host/dev-dedicated-db?sslmode=require
+TEST_DATABASE_URL_CONNECTOR_DEDICATED=postgresql://learn_mcp_connector:password@host/test-dedicated-db?sslmode=require
+PROD_DATABASE_URL_DEDICATED=postgresql://learn_mcp_connector:password@host/prod-dedicated-db?sslmode=require
+
+# The connector's password, used once per database by scripts/set-role-password.ts.
+CONNECTOR_DB_PASSWORD=replace-with-a-random-32-char-secret
