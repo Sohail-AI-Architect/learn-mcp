@@ -1,0 +1,116 @@
+[
+  {
+    "id": "acme-discount-manager-approval",
+    "orgId": "org_acme_shared",
+    "question": "A 15% discount for an existing customer: is manager approval required and what is the discount limit?",
+    "expected": {
+      "documentId": "discounts",
+      "lineNumber": 2
+    },
+    "shouldAbstain": false
+  },
+  {
+    "id": "acme-return-unopened",
+    "orgId": "org_acme_shared",
+    "question": "How long do I have to return an unopened item for a full refund?",
+    "expected": {
+      "documentId": "returns",
+      "lineNumber": 1
+    },
+    "shouldAbstain": false
+  },
+  {
+    "id": "acme-late-shipment-pause",
+    "orgId": "org_acme_shared",
+    "question": "When do late invoices pause new shipments?",
+    "expected": {
+      "documentId": "credit-terms",
+      "lineNumber": 3
+    },
+    "shouldAbstain": false
+  },
+  {
+    "id": "acme-opened-defective-return",
+    "orgId": "org_acme_shared",
+    "question": "Can an opened defective product be returned and what proof is needed?",
+    "expected": {
+      "documentId": "returns",
+      "lineNumber": 2
+    },
+    "shouldAbstain": false
+  },
+  {
+    "id": "acme-new-customer-discount-limit",
+    "orgId": "org_acme_shared",
+    "question": "Is a 25% discount allowed for a new customer?",
+    "expected": {
+      "documentId": "discounts",
+      "lineNumber": 3
+    },
+    "shouldAbstain": false
+  },
+  {
+    "id": "acme-offtopic-vacation",
+    "orgId": "org_acme_shared",
+    "question": "What is the company vacation and PTO policy for employees?",
+    "expected": null,
+    "shouldAbstain": true
+  },
+  {
+    "id": "ent-discount-manager-approval",
+    "orgId": "org_enterprise_dedicated",
+    "question": "Can a sales rep approve a 6% discount or does it need manager approval?",
+    "expected": {
+      "documentId": "discounts",
+      "lineNumber": 2
+    },
+    "shouldAbstain": false
+  },
+  {
+    "id": "ent-return-opened-defective",
+    "orgId": "org_enterprise_dedicated",
+    "question": "How many days do we have to return an opened defective item?",
+    "expected": {
+      "documentId": "returns",
+      "lineNumber": 2
+    },
+    "shouldAbstain": false
+  },
+  {
+    "id": "ent-late-shipment-pause",
+    "orgId": "org_enterprise_dedicated",
+    "question": "When do late invoices pause new shipments for enterprise accounts?",
+    "expected": {
+      "documentId": "credit-terms",
+      "lineNumber": 3
+    },
+    "shouldAbstain": false
+  },
+  {
+    "id": "ent-refund-timing",
+    "orgId": "org_enterprise_dedicated",
+    "question": "How long after inspection do refunds take to be issued?",
+    "expected": {
+      "documentId": "returns",
+      "lineNumber": 4
+    },
+    "shouldAbstain": false
+  },
+  {
+    "id": "ent-payment-terms",
+    "orgId": "org_enterprise_dedicated",
+    "question": "What are the standard payment terms for invoices?",
+    "expected": {
+      "documentId": "credit-terms",
+      "lineNumber": 1
+    },
+    "shouldAbstain": false
+  },
+  {
+    "id": "ent-offtopic-health-insurance",
+    "orgId": "org_enterprise_dedicated",
+    "question": "Do you offer employee health insurance benefits?",
+    "expected": null,
+    "shouldAbstain": true
+  }
+]
