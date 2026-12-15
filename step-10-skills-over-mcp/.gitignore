@@ -1,0 +1,11 @@
+node_modules/
+.cloudflare/
+.wrangler/
+dist/
+.dev.vars
+.env
+.env.*
+!.env.example
+
+widgets/dist/
+.cloudflare/
