@@ -12,3 +12,6 @@ widgets/dist/
 
 .prod.vars.tmp
 *.vars.tmp
+
+# large video binaries
+*.mp4

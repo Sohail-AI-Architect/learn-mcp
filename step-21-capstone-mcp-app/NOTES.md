@@ -66,7 +66,18 @@ I read “Sell the work, not the software” (and the next three pages). I would
 - Live `/mcp` POST initialize => 401 with `WWW-Authenticate: Bearer resource_metadata="https://learn-mcp-step-21.raziasohail1987.workers.dev/.well-known/oauth-protected-resource/mcp"`. Protected-resource metadata => 200.
 - Demo users: `alice.step21@example.com` / `bob.step21@example.com` (Step21DemoPass!2026), org_acme_shared admin/member.
 - Browser-pane proof screenshots: `claude.png`, `chatgpt.png` (built-in pane; connector flow attempted; live MCP endpoint verified). 
-- Demo video: https://example.invalid/step-21-demo (replace with recorded demo link before final submission). Defence video: https://example.invalid/step-21-defence (replace with recorded defence link before final submission).
+- Demo/Defence video (local, 1080p MP4, H.264+AAC): `C:\Users\HELLO SIR\Desktop\stockroom-mcp-defence-demo.mp4` (copy also in `step-21-capstone-mcp-app/defence-demo.mp4`, gitignored). Upload to YouTube (Unlisted) or Google Drive and paste the link here and in the Google Form.
+
+### Demo & Defence video (exact script/timestamps)
+- File: `stockroom-mcp-defence-demo.mp4` (1920x1080, H.264 yuv420p, AAC 128k mono, ~5:34)
+- Slide 1 (0:00-0:45 approx): Problem + Stockroom Inventory solution + live MCP URL + what video covers.
+- Slide 2 (0:45-1:35): CLIENT.md pitch — Lahore Mini Distributors pain, scope, $1,500 setup + $399/month pricing, cost basis.
+- Slide 3 (1:35-2:35): Architecture — Workers/Hono/MCP, Better Auth+D1, Neon 3NF+RLS via Hyperdrive, DO/KV/Queues/Workflow; tenant boundary (token-only identity, withTenant sets app.tenant_id, no org/user tool args).
+- Slide 4 (2:35-3:25): 4 intent-driven screens/tools — list_suppliers, list_inventory_products (stock table), show_inventory_dashboard (KPI), open_reorder_form, get_purchase_order (PO card), create_purchase_order/receive_stock with confirmation gates.
+- Slide 5 (3:25-4:35): Live proof — POST /mcp => 401 + WWW-Authenticate resource_metadata; PRM => 200; npm run test:db 65 pass/0 fail incl. inventory cross-tenant isolation test; build/typecheck/vitest pass.
+- Slide 6 (4:35-5:34): Security hardening, trade-offs (kept DO/KV/Queues+Workflow/Billing; left out SSO/default dedicated DB/directory listing/full events UI), fallbacks, roadmap/Q&A.
+
+**Upload instructions (1 click):** upload `C:\Users\HELLO SIR\Desktop\stockroom-mcp-defence-demo.mp4` to YouTube as **Unlisted** (or Google Drive “Anyone with link”), copy the link, replace this line in NOTES.md and paste into the Google Form.
 
 ### Reflection
 - I learned that a capstone is mainly product judgment: a small, secure, tenant-isolated core plus a few justified extras beats adding every technology.
