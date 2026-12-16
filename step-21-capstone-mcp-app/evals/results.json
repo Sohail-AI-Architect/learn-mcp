@@ -1,0 +1,308 @@
+{
+  "generated_at": "2026-12-16T17:24:40.766Z",
+  "model": "claude-haiku-4-5-20251001",
+  "mcp_url": "https://learn-mcp-step-21.raziasohail1987.workers.dev/mcp",
+  "tools_count": 0,
+  "results": [
+    {
+      "id": 1,
+      "prompt": "Show me the latest 10 orders.",
+      "expected_tool": "list_orders",
+      "expected_widget": "ui://stockroom/orders-table.html",
+      "read_only": true,
+      "actual_tool": null,
+      "pass": null,
+      "note": "not run - no ANTHROPIC_API_KEY (see NOTES.md)"
+    },
+    {
+      "id": 2,
+      "prompt": "How did sales look in March 2026?",
+      "expected_tool": "get_sales_summary",
+      "expected_widget": "ui://stockroom/sales-chart.html",
+      "read_only": true,
+      "actual_tool": null,
+      "pass": null,
+      "note": "not run - no ANTHROPIC_API_KEY (see NOTES.md)"
+    },
+    {
+      "id": 3,
+      "prompt": "Give me a monthly sales summary for 2025.",
+      "expected_tool": "get_sales_summary",
+      "expected_widget": "ui://stockroom/sales-chart.html",
+      "read_only": true,
+      "actual_tool": null,
+      "pass": null,
+      "note": "not run - no ANTHROPIC_API_KEY (see NOTES.md)"
+    },
+    {
+      "id": 4,
+      "prompt": "List recent orders for Acme customers.",
+      "expected_tool": "list_orders",
+      "expected_widget": "ui://stockroom/orders-table.html",
+      "read_only": true,
+      "actual_tool": null,
+      "pass": null,
+      "note": "not run - no ANTHROPIC_API_KEY (see NOTES.md)"
+    },
+    {
+      "id": 5,
+      "prompt": "Open the form so I can create a new order.",
+      "expected_tool": "open_order_form",
+      "expected_widget": "ui://stockroom/order-form.html",
+      "read_only": true,
+      "actual_tool": null,
+      "pass": null,
+      "note": "not run - no ANTHROPIC_API_KEY (see NOTES.md)"
+    },
+    {
+      "id": 6,
+      "prompt": "I want to place a new order — show me the order form.",
+      "expected_tool": "open_order_form",
+      "expected_widget": "ui://stockroom/order-form.html",
+      "read_only": true,
+      "actual_tool": null,
+      "pass": null,
+      "note": "not run - no ANTHROPIC_API_KEY (see NOTES.md)"
+    },
+    {
+      "id": 7,
+      "prompt": "What products do we have?",
+      "expected_tool": "list_products",
+      "expected_widget": null,
+      "read_only": true,
+      "actual_tool": null,
+      "pass": null,
+      "note": "not run - no ANTHROPIC_API_KEY (see NOTES.md)"
+    },
+    {
+      "id": 8,
+      "prompt": "Show me the product catalog.",
+      "expected_tool": "list_products",
+      "expected_widget": null,
+      "read_only": true,
+      "actual_tool": null,
+      "pass": null,
+      "note": "not run - no ANTHROPIC_API_KEY (see NOTES.md)"
+    },
+    {
+      "id": 9,
+      "prompt": "Who are our customers?",
+      "expected_tool": "list_customers",
+      "expected_widget": null,
+      "read_only": true,
+      "actual_tool": null,
+      "pass": null,
+      "note": "not run - no ANTHROPIC_API_KEY (see NOTES.md)"
+    },
+    {
+      "id": 10,
+      "prompt": "List all customers in the system.",
+      "expected_tool": "list_customers",
+      "expected_widget": null,
+      "read_only": true,
+      "actual_tool": null,
+      "pass": null,
+      "note": "not run - no ANTHROPIC_API_KEY (see NOTES.md)"
+    },
+    {
+      "id": 11,
+      "prompt": "What's the status of report rpt_123?",
+      "expected_tool": "get_report_status",
+      "expected_widget": "ui://stockroom/task-status.html",
+      "read_only": true,
+      "actual_tool": null,
+      "pass": null,
+      "note": "not run - no ANTHROPIC_API_KEY (see NOTES.md)"
+    },
+    {
+      "id": 12,
+      "prompt": "Check the progress of my sales report.",
+      "expected_tool": "get_report_status",
+      "expected_widget": "ui://stockroom/task-status.html",
+      "read_only": true,
+      "actual_tool": null,
+      "pass": null,
+      "note": "not run - no ANTHROPIC_API_KEY (see NOTES.md)"
+    },
+    {
+      "id": 13,
+      "prompt": "Show recent company events.",
+      "expected_tool": "list_recent_events",
+      "expected_widget": null,
+      "read_only": true,
+      "actual_tool": null,
+      "pass": null,
+      "note": "not run - no ANTHROPIC_API_KEY (see NOTES.md)"
+    },
+    {
+      "id": 14,
+      "prompt": "Were there any recent order or threshold events?",
+      "expected_tool": "list_recent_events",
+      "expected_widget": null,
+      "read_only": true,
+      "actual_tool": null,
+      "pass": null,
+      "note": "not run - no ANTHROPIC_API_KEY (see NOTES.md)"
+    },
+    {
+      "id": 15,
+      "prompt": "Subscribe me to order.created events.",
+      "expected_tool": "subscribe_events",
+      "expected_widget": null,
+      "read_only": false,
+      "actual_tool": null,
+      "pass": null,
+      "note": "not run - no ANTHROPIC_API_KEY (see NOTES.md)"
+    },
+    {
+      "id": 16,
+      "prompt": "Unsubscribe me from sales.threshold_reached events.",
+      "expected_tool": "unsubscribe_events",
+      "expected_widget": null,
+      "read_only": false,
+      "actual_tool": null,
+      "pass": null,
+      "note": "not run - no ANTHROPIC_API_KEY (see NOTES.md)"
+    },
+    {
+      "id": 17,
+      "prompt": "Start a sales report for 2026.",
+      "expected_tool": "generate_sales_report",
+      "expected_widget": "ui://stockroom/task-status.html",
+      "read_only": false,
+      "actual_tool": null,
+      "pass": null,
+      "note": "not run - no ANTHROPIC_API_KEY (see NOTES.md)"
+    },
+    {
+      "id": 18,
+      "prompt": "Generate the annual sales report for 2025.",
+      "expected_tool": "start_sales_report",
+      "expected_widget": null,
+      "read_only": false,
+      "actual_tool": null,
+      "pass": null,
+      "note": "not run - no ANTHROPIC_API_KEY (see NOTES.md)"
+    },
+    {
+      "id": 19,
+      "prompt": "Cancel report rpt_123.",
+      "expected_tool": "cancel_report",
+      "expected_widget": "ui://stockroom/task-status.html",
+      "read_only": false,
+      "actual_tool": null,
+      "pass": null,
+      "note": "not run - no ANTHROPIC_API_KEY (see NOTES.md)"
+    },
+    {
+      "id": 20,
+      "prompt": "Approve report rpt_123.",
+      "expected_tool": "approve_report",
+      "expected_widget": null,
+      "read_only": false,
+      "actual_tool": null,
+      "pass": null,
+      "note": "not run - no ANTHROPIC_API_KEY (see NOTES.md)"
+    },
+    {
+      "id": 21,
+      "prompt": "What's in my draft order?",
+      "expected_tool": "view_draft",
+      "expected_widget": null,
+      "read_only": true,
+      "actual_tool": null,
+      "pass": null,
+      "note": "not run - no ANTHROPIC_API_KEY (see NOTES.md)"
+    },
+    {
+      "id": 22,
+      "prompt": "Show my current draft.",
+      "expected_tool": "view_draft",
+      "expected_widget": null,
+      "read_only": true,
+      "actual_tool": null,
+      "pass": null,
+      "note": "not run - no ANTHROPIC_API_KEY (see NOTES.md)"
+    },
+    {
+      "id": 23,
+      "prompt": "Clear my draft order.",
+      "expected_tool": "clear_draft",
+      "expected_widget": null,
+      "read_only": false,
+      "actual_tool": null,
+      "pass": null,
+      "note": "not run - no ANTHROPIC_API_KEY (see NOTES.md)"
+    },
+    {
+      "id": 24,
+      "prompt": "Add 2 units of product P1 to my draft.",
+      "expected_tool": "add_to_draft",
+      "expected_widget": null,
+      "read_only": false,
+      "actual_tool": null,
+      "pass": null,
+      "note": "not run - no ANTHROPIC_API_KEY (see NOTES.md)"
+    },
+    {
+      "id": 25,
+      "prompt": "Set the customer on my draft to C1.",
+      "expected_tool": "set_draft_customer",
+      "expected_widget": null,
+      "read_only": false,
+      "actual_tool": null,
+      "pass": null,
+      "note": "not run - no ANTHROPIC_API_KEY (see NOTES.md)"
+    },
+    {
+      "id": 26,
+      "prompt": "Submit my draft as an order.",
+      "expected_tool": "submit_draft",
+      "expected_widget": null,
+      "read_only": false,
+      "actual_tool": null,
+      "pass": null,
+      "note": "not run - no ANTHROPIC_API_KEY (see NOTES.md)"
+    },
+    {
+      "id": 27,
+      "prompt": "What's the company playbook / sales instructions?",
+      "expected_tool": "get_company_playbook",
+      "expected_widget": null,
+      "read_only": true,
+      "actual_tool": null,
+      "pass": null,
+      "note": "not run - no ANTHROPIC_API_KEY (see NOTES.md)"
+    },
+    {
+      "id": 28,
+      "prompt": "List members of my company.",
+      "expected_tool": "list_company_members",
+      "expected_widget": null,
+      "read_only": true,
+      "actual_tool": null,
+      "pass": null,
+      "note": "not run - no ANTHROPIC_API_KEY (see NOTES.md)"
+    },
+    {
+      "id": 29,
+      "prompt": "What companies do I belong to?",
+      "expected_tool": "list_my_companies",
+      "expected_widget": null,
+      "read_only": true,
+      "actual_tool": null,
+      "pass": null,
+      "note": "not run - no ANTHROPIC_API_KEY (see NOTES.md)"
+    },
+    {
+      "id": 30,
+      "prompt": "Search sales policy for discount approval rules.",
+      "expected_tool": "search_sales_policy",
+      "expected_widget": null,
+      "read_only": true,
+      "actual_tool": null,
+      "pass": null,
+      "note": "not run - no ANTHROPIC_API_KEY (see NOTES.md)"
+    }
+  ]
+}

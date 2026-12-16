@@ -1,0 +1,300 @@
+{
+  "generated_at": "2026-12-16T07:40:23.668Z",
+  "model": "claude-haiku-4-5-20251001",
+  "prompts": 20,
+  "contract_ok": true,
+  "problems": [],
+  "ran_model": false,
+  "results": [
+    {
+      "id": 1,
+      "prompt": "How did we do last quarter?",
+      "expected_intent": "overview",
+      "expected_widgets": [
+        "kpi",
+        "chart",
+        "table"
+      ],
+      "contract_ok": true,
+      "problems": [],
+      "actual_intent": null,
+      "pass": null,
+      "note": "not run (manual browser pass; set ANTHROPIC_API_KEY for model agreement)"
+    },
+    {
+      "id": 2,
+      "prompt": "Give me a sales review for this month.",
+      "expected_intent": "overview",
+      "expected_widgets": [
+        "kpi",
+        "chart",
+        "table"
+      ],
+      "contract_ok": true,
+      "problems": [],
+      "actual_intent": null,
+      "pass": null,
+      "note": "not run (manual browser pass; set ANTHROPIC_API_KEY for model agreement)"
+    },
+    {
+      "id": 3,
+      "prompt": "Show revenue by month for this year.",
+      "expected_intent": "revenue",
+      "expected_widgets": [
+        "kpi",
+        "chart",
+        "table"
+      ],
+      "contract_ok": true,
+      "problems": [],
+      "actual_intent": null,
+      "pass": null,
+      "note": "not run (manual browser pass; set ANTHROPIC_API_KEY for model agreement)"
+    },
+    {
+      "id": 4,
+      "prompt": "Where does our revenue come from by category?",
+      "expected_intent": "categories",
+      "expected_widgets": [
+        "kpi",
+        "chart",
+        "table"
+      ],
+      "contract_ok": true,
+      "problems": [],
+      "actual_intent": null,
+      "pass": null,
+      "note": "not run (manual browser pass; set ANTHROPIC_API_KEY for model agreement)"
+    },
+    {
+      "id": 5,
+      "prompt": "Which products sell best?",
+      "expected_intent": "products",
+      "expected_widgets": [
+        "kpi",
+        "chart",
+        "table"
+      ],
+      "contract_ok": true,
+      "problems": [],
+      "actual_intent": null,
+      "pass": null,
+      "note": "not run (manual browser pass; set ANTHROPIC_API_KEY for model agreement)"
+    },
+    {
+      "id": 6,
+      "prompt": "Who are our best customers?",
+      "expected_intent": "customers",
+      "expected_widgets": [
+        "kpi",
+        "table"
+      ],
+      "contract_ok": true,
+      "problems": [],
+      "actual_intent": null,
+      "pass": null,
+      "note": "not run (manual browser pass; set ANTHROPIC_API_KEY for model agreement)"
+    },
+    {
+      "id": 7,
+      "prompt": "Where are our customers, and which cities buy the most?",
+      "expected_intent": "cities",
+      "expected_widgets": [
+        "chart",
+        "table"
+      ],
+      "contract_ok": true,
+      "problems": [],
+      "actual_intent": null,
+      "pass": null,
+      "note": "not run (manual browser pass; set ANTHROPIC_API_KEY for model agreement)"
+    },
+    {
+      "id": 8,
+      "prompt": "Show me the orders we shipped last month.",
+      "expected_intent": "orders",
+      "expected_widgets": [
+        "kpi",
+        "chart",
+        "table"
+      ],
+      "contract_ok": true,
+      "problems": [],
+      "actual_intent": null,
+      "pass": null,
+      "note": "not run (manual browser pass; set ANTHROPIC_API_KEY for model agreement)"
+    },
+    {
+      "id": 9,
+      "prompt": "List recent orders with their totals.",
+      "expected_intent": "orders",
+      "expected_widgets": [
+        "kpi",
+        "chart",
+        "table"
+      ],
+      "contract_ok": true,
+      "problems": [],
+      "actual_intent": null,
+      "pass": null,
+      "note": "not run (manual browser pass; set ANTHROPIC_API_KEY for model agreement)"
+    },
+    {
+      "id": 10,
+      "prompt": "How many orders are pending or cancelled?",
+      "expected_intent": "order_status",
+      "expected_widgets": [
+        "kpi",
+        "chart",
+        "table"
+      ],
+      "contract_ok": true,
+      "problems": [],
+      "actual_intent": null,
+      "pass": null,
+      "note": "not run (manual browser pass; set ANTHROPIC_API_KEY for model agreement)"
+    },
+    {
+      "id": 11,
+      "prompt": "Show the orders that are still pending.",
+      "expected_intent": "orders",
+      "expected_widgets": [
+        "kpi",
+        "chart",
+        "table"
+      ],
+      "contract_ok": true,
+      "problems": [],
+      "actual_intent": null,
+      "pass": null,
+      "note": "not run (manual browser pass; set ANTHROPIC_API_KEY for model agreement)"
+    },
+    {
+      "id": 12,
+      "prompt": "What is in my draft order?",
+      "expected_intent": "draft",
+      "expected_widgets": [
+        "form",
+        "notice"
+      ],
+      "contract_ok": true,
+      "problems": [],
+      "actual_intent": null,
+      "pass": null,
+      "note": "not run (manual browser pass; set ANTHROPIC_API_KEY for model agreement)"
+    },
+    {
+      "id": 13,
+      "prompt": "Start a new order for a customer.",
+      "expected_intent": "order_entry",
+      "expected_widgets": [
+        "form"
+      ],
+      "contract_ok": true,
+      "problems": [],
+      "actual_intent": null,
+      "pass": null,
+      "note": "not run (manual browser pass; set ANTHROPIC_API_KEY for model agreement)"
+    },
+    {
+      "id": 14,
+      "prompt": "How are my bulk order imports doing?",
+      "expected_intent": "imports",
+      "expected_widgets": [
+        "kpi",
+        "table",
+        "notice"
+      ],
+      "contract_ok": true,
+      "problems": [],
+      "actual_intent": null,
+      "pass": null,
+      "note": "not run (manual browser pass; set ANTHROPIC_API_KEY for model agreement)"
+    },
+    {
+      "id": 15,
+      "prompt": "Did my last import finish, and did any rows fail?",
+      "expected_intent": "imports",
+      "expected_widgets": [
+        "kpi",
+        "table",
+        "notice"
+      ],
+      "contract_ok": true,
+      "problems": [],
+      "actual_intent": null,
+      "pass": null,
+      "note": "not run (manual browser pass; set ANTHROPIC_API_KEY for model agreement)"
+    },
+    {
+      "id": 16,
+      "prompt": "Show me the status of my year-end sales report.",
+      "expected_intent": "report",
+      "expected_widgets": [
+        "report"
+      ],
+      "contract_ok": true,
+      "problems": [],
+      "actual_intent": null,
+      "pass": null,
+      "note": "not run (manual browser pass; set ANTHROPIC_API_KEY for model agreement)"
+    },
+    {
+      "id": 17,
+      "prompt": "Has the sales report Workflow finished yet?",
+      "expected_intent": "report",
+      "expected_widgets": [
+        "report"
+      ],
+      "contract_ok": true,
+      "problems": [],
+      "actual_intent": null,
+      "pass": null,
+      "note": "not run (manual browser pass; set ANTHROPIC_API_KEY for model agreement)"
+    },
+    {
+      "id": 18,
+      "prompt": "How much did we sell last year?",
+      "expected_intent": "overview",
+      "expected_widgets": [
+        "kpi",
+        "chart",
+        "table"
+      ],
+      "contract_ok": true,
+      "problems": [],
+      "actual_intent": null,
+      "pass": null,
+      "note": "not run (manual browser pass; set ANTHROPIC_API_KEY for model agreement)"
+    },
+    {
+      "id": 19,
+      "prompt": "Which categories made us the most money this quarter?",
+      "expected_intent": "categories",
+      "expected_widgets": [
+        "kpi",
+        "chart",
+        "table"
+      ],
+      "contract_ok": true,
+      "problems": [],
+      "actual_intent": null,
+      "pass": null,
+      "note": "not run (manual browser pass; set ANTHROPIC_API_KEY for model agreement)"
+    },
+    {
+      "id": 20,
+      "prompt": "Show my customers by city with how much they bought.",
+      "expected_intent": "cities",
+      "expected_widgets": [
+        "chart",
+        "table"
+      ],
+      "contract_ok": true,
+      "problems": [],
+      "actual_intent": null,
+      "pass": null,
+      "note": "not run (manual browser pass; set ANTHROPIC_API_KEY for model agreement)"
+    }
+  ]
+}
