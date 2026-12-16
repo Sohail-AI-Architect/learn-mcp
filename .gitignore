@@ -25,3 +25,8 @@ hyperdrive.json
 # Python caches from the bootcamp skills
 __pycache__/
 *.pyc
+
+# local scratch logs
+*.err
+tail*.err
+
