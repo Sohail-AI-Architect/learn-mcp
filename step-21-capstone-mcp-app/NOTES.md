@@ -77,7 +77,6 @@ I read “Sell the work, not the software” (and the next three pages). I would
 - Slide 5 (3:25-4:35): Live proof — POST /mcp => 401 + WWW-Authenticate resource_metadata; PRM => 200; npm run test:db 65 pass/0 fail incl. inventory cross-tenant isolation test; build/typecheck/vitest pass.
 - Slide 6 (4:35-5:34): Security hardening, trade-offs (kept DO/KV/Queues+Workflow/Billing; left out SSO/default dedicated DB/directory listing/full events UI), fallbacks, roadmap/Q&A.
 
-**Upload instructions (1 click):** upload `C:\Users\HELLO SIR\Desktop\stockroom-mcp-defence-demo.mp4` to YouTube as **Unlisted** (or Google Drive “Anyone with link”), copy the link, replace this line in NOTES.md and paste into the Google Form.
 
 ### Reflection
 - I learned that a capstone is mainly product judgment: a small, secure, tenant-isolated core plus a few justified extras beats adding every technology.
