@@ -157,6 +157,16 @@ function renderSignInPage(oauthQuery: string): string {
         if (typeof body.error === 'string') return body.error;
         return fallback;
       }
+      function hasOauthQuery() {
+        return typeof OAUTH_QUERY === 'string' && OAUTH_QUERY.indexOf('client_id=') !== -1 && OAUTH_QUERY.indexOf('response_type=') !== -1;
+      }
+      function continueOauthOrDone(doneMsg) {
+        if (hasOauthQuery()) {
+          window.location.href = '/api/auth/oauth2/authorize?' + OAUTH_QUERY;
+          return;
+        }
+        setMsg(doneMsg + ' You can close this page and return to your MCP client (Claude/ChatGPT) to connect.', 'ok');
+      }
 
       btnUp.addEventListener('click', async function () {
         nameWrap.className = 'name-wrap show';
@@ -176,6 +186,7 @@ function renderSignInPage(oauthQuery: string): string {
           var body = await readJson(res);
           if (!res.ok) { setMsg('Sign up failed: ' + errMsg(body, 'HTTP ' + res.status), 'error'); return; }
           setMsg('Account created. Continuing authorization...', 'ok');
+          if (!hasOauthQuery()) { continueOauthOrDone('Account created and signed in.'); return; }
           var cont = await fetch('/api/auth/oauth2/continue', {
             method: 'POST',
             headers: { 'content-type': 'application/json' },
@@ -189,7 +200,7 @@ function renderSignInPage(oauthQuery: string): string {
           if (cont.ok && contBody && typeof contBody.redirect === 'string') { window.location.href = contBody.redirect; return; }
           if (cont.ok && contBody && contBody.url && typeof contBody.url === 'string') { window.location.href = contBody.url; return; }
           if (!cont.ok) { setMsg('Account created, but continuing authorization failed: ' + errMsg(contBody, 'HTTP ' + cont.status), 'error'); return; }
-          window.location.href = '/api/auth/oauth2/authorize?' + OAUTH_QUERY;
+          continueOauthOrDone('Account created and signed in.');
         } catch (e) {
           setMsg('Sign up failed: ' + (e && e.message ? e.message : String(e)), 'error');
         } finally { setBusy(false); }
@@ -210,8 +221,8 @@ function renderSignInPage(oauthQuery: string): string {
           var body = await readJson(res);
           if (!res.ok) { setMsg('Sign in failed: ' + errMsg(body, 'HTTP ' + res.status), 'error'); return; }
           setMsg('Signed in. Continuing authorization...', 'ok');
-          // Continue the /api/auth/oauth2/authorize flow with the untouched signed query string.
-          window.location.href = '/api/auth/oauth2/authorize?' + OAUTH_QUERY;
+          // Continue the /api/auth/oauth2/authorize flow only when a real OAuth query is present.
+          continueOauthOrDone('Signed in successfully.');
         } catch (e) {
           setMsg('Sign in failed: ' + (e && e.message ? e.message : String(e)), 'error');
         } finally { setBusy(false); }
