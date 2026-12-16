@@ -1,4 +1,4 @@
-Live `/mcp` URL: https://learn-mcp-step-06.raziasohail1987.workers.dev/mcp
+https://learn-mcp-step-06.raziasohail1987.workers.dev/mcp
 
 # Step 06 — Production Data Tools on Neon: notes
 

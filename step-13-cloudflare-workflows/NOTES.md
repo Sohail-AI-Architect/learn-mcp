@@ -1,4 +1,4 @@
-﻿https://learn-mcp-step-13.raziasohail1987.workers.dev/mcp
+https://learn-mcp-step-13.raziasohail1987.workers.dev/mcp
 
 ## Step 13 — Durable Jobs with Cloudflare Workflows
 

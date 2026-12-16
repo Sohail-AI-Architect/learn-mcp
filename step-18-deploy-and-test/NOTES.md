@@ -1,4 +1,4 @@
-﻿https://learn-mcp-step-18.raziasohail1987.workers.dev/mcp
+https://learn-mcp-step-18.raziasohail1987.workers.dev/mcp
 
 ## Step 18 — Deploy and Test (cross-client, release pipeline)
 

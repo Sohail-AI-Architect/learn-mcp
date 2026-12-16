@@ -1,6 +1,6 @@
-Live `/mcp` URL: https://learn-mcp-step-07.raziasohail1987.workers.dev/mcp
+https://learn-mcp-step-07.raziasohail1987.workers.dev/mcp
 
-# Step 07 — Multi-tenant MCP servers and databases: notes
+# Step 07 ï¿½ Multi-tenant MCP servers and databases: notes
 
 ## What this step runs on
 
@@ -25,8 +25,8 @@ Live `/mcp` URL: https://learn-mcp-step-07.raziasohail1987.workers.dev/mcp
 
 ## Demo tenants/users (prod)
 
-- Acme Distributors (`org_acme_shared`, shared tier, HYPERDRIVE) — owner: `alice.step07@example.com` / `Step07DemoPass!2026` (Alice also a member of Enterprise).
-- Enterprise Retail (`org_enterprise_dedicated`, dedicated tier, HYPERDRIVE_DEDICATED) — owner: `bob.step07@example.com` / `Step07DemoPass!2026`.
+- Acme Distributors (`org_acme_shared`, shared tier, HYPERDRIVE) ï¿½ owner: `alice.step07@example.com` / `Step07DemoPass!2026` (Alice also a member of Enterprise).
+- Enterprise Retail (`org_enterprise_dedicated`, dedicated tier, HYPERDRIVE_DEDICATED) ï¿½ owner: `bob.step07@example.com` / `Step07DemoPass!2026`.
 - Data seeded in the correct DB per tier (Acme in shared prod DB; Enterprise in dedicated prod DB; routing row in shared control-plane tenants table).
 
 ## Evidence / verification
@@ -40,9 +40,9 @@ Live `/mcp` URL: https://learn-mcp-step-07.raziasohail1987.workers.dev/mcp
 
 ## Screenshots
 
-- `claude.png` — pending capture (connect Claude to live `/mcp` as Acme/Enterprise demo users and show two companies seeing only their own data + cross-company request refused + member vs admin settings check).
-- `chatgpt.png` — pending capture (same proof in ChatGPT).
+- `claude.png` ï¿½ pending capture (connect Claude to live `/mcp` as Acme/Enterprise demo users and show two companies seeing only their own data + cross-company request refused + member vs admin settings check).
+- `chatgpt.png` ï¿½ pending capture (same proof in ChatGPT).
 
-What I learned: Multi-tenancy is an architecture, not a column — one resolved tenant context plus a router and RLS/FORCE RLS keep every surface (DB, KV keys, tools) scoped to the verified company.
+What I learned: Multi-tenancy is an architecture, not a column ï¿½ one resolved tenant context plus a router and RLS/FORCE RLS keep every surface (DB, KV keys, tools) scoped to the verified company.
 What was hard & how I got past it: Making routing work across shared and dedicated databases while keeping tools tier-unaware; I centralized it in a tenant resolver + `withTenant()` router and proved isolation with real RLS tests on both DBs.
 What I will learn next on my own: How to make per-company SSO (Better Auth SSO plugin) fully live for a real IdP and how to surface which physical DB a request used in observable logs safely.

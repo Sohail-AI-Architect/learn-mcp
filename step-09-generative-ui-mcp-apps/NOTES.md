@@ -1,4 +1,4 @@
-﻿https://learn-mcp-step-09.raziasohail1987.workers.dev/mcp
+https://learn-mcp-step-09.raziasohail1987.workers.dev/mcp
 
 ## What this step adds
 - Added three portable MCP Apps widgets (standard `@modelcontextprotocol/ext-apps` only, no `window.openai` / no client-specific paths):

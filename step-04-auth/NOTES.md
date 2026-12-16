@@ -1,4 +1,4 @@
-﻿https://learn-mcp-step-04.raziasohail1987.workers.dev/mcp
+https://learn-mcp-step-04.raziasohail1987.workers.dev/mcp
 
 # Step 04 notes
 

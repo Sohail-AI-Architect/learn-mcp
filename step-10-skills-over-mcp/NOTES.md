@@ -1,4 +1,4 @@
-﻿https://learn-mcp-step-10.raziasohail1987.workers.dev/mcp
+https://learn-mcp-step-10.raziasohail1987.workers.dev/mcp
 
 ## What moved from tools into skills
 - Added shared `monthly-sales-review` skill (`skill://monthly-sales-review/SKILL.md`) versioned in `src/skills.ts` next to the server code. It teaches the multi-step monthly review procedure (confirm scope, call `get_sales_summary` for totals, call `list_orders` for order-level detail, pick chart/table view, write a short factual narrative + 2-3 recommendations, be honest about empty data). It contains no company data.

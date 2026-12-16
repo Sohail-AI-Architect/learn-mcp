@@ -1,4 +1,4 @@
-﻿https://learn-mcp-step-15.raziasohail1987.workers.dev/mcp
+https://learn-mcp-step-15.raziasohail1987.workers.dev/mcp
 
 ## Step 15 — Events
 

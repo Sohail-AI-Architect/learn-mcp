@@ -1,4 +1,4 @@
-﻿https://learn-mcp-step-14.raziasohail1987.workers.dev/mcp
+https://learn-mcp-step-14.raziasohail1987.workers.dev/mcp
 
 ## Step 14 — Long-Running Work with Tasks
 

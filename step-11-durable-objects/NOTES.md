@@ -1,4 +1,4 @@
-﻿https://learn-mcp-step-11.raziasohail1987.workers.dev/mcp
+https://learn-mcp-step-11.raziasohail1987.workers.dev/mcp
 
 ## What I built
 - Added a per-user UserState Durable Object (SQLite storage) bound in the same Worker as /mcp (exports.durableObject({ storage: "sqlite" }) + indings.durableObject), keeping the MCP handler stateless (createMcpHandler).

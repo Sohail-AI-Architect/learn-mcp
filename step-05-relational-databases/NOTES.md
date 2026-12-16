@@ -1,4 +1,4 @@
-# Step 05 Ã¢â‚¬â€ Relational Databases: my notes
+https://learn-mcp-step-05.raziasohail1987.workers.dev/mcp
 
 **Live `/mcp` URL:** https://learn-mcp-step-05.raziasohail1987.workers.dev/mcp
 

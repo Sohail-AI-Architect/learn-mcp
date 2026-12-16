@@ -1,4 +1,4 @@
-﻿https://learn-mcp-step-12.raziasohail1987.workers.dev/mcp
+https://learn-mcp-step-12.raziasohail1987.workers.dev/mcp
 
 ## Step 12 — Queues (background bulk order import)
 

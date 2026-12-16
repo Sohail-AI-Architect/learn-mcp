@@ -1,4 +1,4 @@
-﻿https://learn-mcp-step-17.raziasohail1987.workers.dev/mcp
+https://learn-mcp-step-17.raziasohail1987.workers.dev/mcp
 
 ## Step 17 — Testing, Evals and Observability
 

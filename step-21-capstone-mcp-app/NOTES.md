@@ -1,4 +1,4 @@
-﻿https://learn-mcp-step-21.raziasohail1987.workers.dev/mcp
+https://learn-mcp-step-21.raziasohail1987.workers.dev/mcp
 
 ## Step 21 — Capstone: Stockroom Inventory (complete MCP app)
 
