@@ -1,0 +1,110 @@
+name: step-20-ci
+
+on:
+  push:
+    paths:
+      - "step-20-deploy-and-test/**"
+  pull_request:
+    paths:
+      - "step-20-deploy-and-test/**"
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: step-20-deploy-and-test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: step-20-deploy-and-test/package-lock.json
+      - run: npm ci
+      - run: npm run build:widgets
+      - run: npm run typecheck
+      - run: npm test
+      - name: Architecture check
+        run: bash scripts/check-architecture.sh
+      - name: DB tests (requires secrets)
+        if: ${{ env.TEST_DATABASE_URL != '' }}
+        env:
+          TEST_DATABASE_URL: ${{ secrets.TEST_DATABASE_URL }}
+          TEST_DATABASE_URL_CONNECTOR: ${{ secrets.TEST_DATABASE_URL_CONNECTOR }}
+          TEST_DATABASE_URL_DEDICATED: ${{ secrets.TEST_DATABASE_URL_DEDICATED }}
+          TEST_DATABASE_URL_CONNECTOR_DEDICATED: ${{ secrets.TEST_DATABASE_URL_CONNECTOR_DEDICATED }}
+        run: npm run test:db
+
+  deploy-staging:
+    needs: test
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    environment: staging
+    defaults:
+      run:
+        working-directory: step-20-deploy-and-test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: step-20-deploy-and-test/package-lock.json
+      - run: npm ci
+      - run: npm run build:widgets
+      - name: Build worker (once)
+        run: npx cf build --mode staging
+      - name: Deploy staging (prebuilt)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx cf deploy --mode staging --prebuilt
+      - name: Smoke test staging
+        run: node --experimental-strip-types scripts/smoke-test.ts https://learn-mcp-step-20-staging.raziasohail1987.workers.dev
+
+  evals-gate:
+    needs: deploy-staging
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: step-20-deploy-and-test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm ci
+      - name: Run evals against staging (blocks if pass rate drops)
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          MCP_URL: https://learn-mcp-step-20-staging.raziasohail1987.workers.dev/mcp
+        run: node --experimental-strip-types scripts/run-evals.ts
+
+  deploy-production:
+    needs: evals-gate
+    runs-on: ubuntu-latest
+    environment:
+      name: production   # requires manual approval in GitHub environment settings
+    defaults:
+      run:
+        working-directory: step-20-deploy-and-test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: step-20-deploy-and-test/package-lock.json
+      - run: npm ci
+      - run: npm run build:widgets
+      - name: Build worker (once)
+        run: npx cf build --mode production
+      - name: Deploy production (prebuilt)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx cf deploy --mode production --prebuilt
+      - name: Smoke test production
+        run: node --experimental-strip-types scripts/smoke-test.ts https://learn-mcp-step-20.raziasohail1987.workers.dev
