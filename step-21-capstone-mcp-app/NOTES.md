@@ -66,7 +66,7 @@ I read “Sell the work, not the software” (and the next three pages). I would
 - Live `/mcp` POST initialize => 401 with `WWW-Authenticate: Bearer resource_metadata="https://learn-mcp-step-21.raziasohail1987.workers.dev/.well-known/oauth-protected-resource/mcp"`. Protected-resource metadata => 200.
 - Demo users: `alice.step21@example.com` / `bob.step21@example.com` (Step21DemoPass!2026), org_acme_shared admin/member.
 - Browser-pane proof screenshots: `claude.png`, `chatgpt.png` (built-in pane; connector flow attempted; live MCP endpoint verified). 
-- Demo/Defence video (local, 1080p MP4, H.264+AAC): `C:\Users\HELLO SIR\Desktop\stockroom-mcp-defence-demo.mp4` (copy also in `step-21-capstone-mcp-app/defence-demo.mp4`, gitignored). Upload to YouTube (Unlisted) or Google Drive and paste the link here and in the Google Form.
+- Demo/Defence video (Google Drive, Anyone with link): https://drive.google.com/file/d/1fyfj6asrJZeEWAFQQGZaxNPsX2VhCDJN/view?usp=sharing
 
 ### Demo & Defence video (exact script/timestamps)
 - File: `stockroom-mcp-defence-demo.mp4` (1920x1080, H.264 yuv420p, AAC 128k mono, ~5:34)
