@@ -1,4 +1,4 @@
-﻿import { DurableObject } from "cloudflare:workers";
+import { DurableObject } from "cloudflare:workers";
 
 export type DraftItem = { product_id: string; quantity: number };
 export type DraftOrder = {

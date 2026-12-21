@@ -9,17 +9,17 @@ brief; this file is the evidence and the things I want to remember.
 
 | Piece | Value |
 | --- | --- |
-| Worker | `learn-mcp-step-05` Ã¢â‚¬â€ https://learn-mcp-step-05.raziasohail1987.workers.dev |
+| Worker | `learn-mcp-step-05` — https://learn-mcp-step-05.raziasohail1987.workers.dev |
 | Auth database | D1 `learn-mcp-step-05-auth` (`f66c2ed4-9da4-4aa3-83c4-ad7f266f31fe`) |
 | Business database | Neon project `learn-mcp-step-05` (`aged-bonus-50559677`, `aws-ap-southeast-1`, Postgres 18) |
-| Branches | `main` Ã¢â€ â€™ `step-05` Ã¢â€ â€™ `dev` (app), `step-05-test` (tests), `prod` (deployed) |
+| Branches | `main` → `step-05` → `dev` (app), `step-05-test` (tests), `prod` (deployed) |
 | Driver | `pg` 8.23.1, one `Client` per unit of work, always closed |
 
 Secrets live in `.dev.vars` (git-ignored, never printed in chat or output):
 
-- `DATABASE_URL` Ã¢â€ â€™ the `dev` branch
-- `TEST_DATABASE_URL` Ã¢â€ â€™ the `step-05-test` branch
-- `PROD_DATABASE_URL` Ã¢â€ â€™ the `prod` branch (migrations only)
+- `DATABASE_URL` → the `dev` branch
+- `TEST_DATABASE_URL` → the `step-05-test` branch
+- `PROD_DATABASE_URL` → the `prod` branch (migrations only)
 
 `.dev.vars.example` keeps placeholders only. The deployed Worker gets `DATABASE_URL`
 and `BETTER_AUTH_SECRET` as Worker secrets, and `BETTER_AUTH_URL` as a plain variable
@@ -58,7 +58,7 @@ request. Neon suspends and drops idle connections, so this is a normal Tuesday, 
 an edge case. The test proves both halves: the guarded client logs, and a bare
 `Client` throws on the same event.
 
-## 0001 Ã¢â‚¬â€ the flat spreadsheet (the problem)
+## 0001 — the flat spreadsheet (the problem)
 
 `staging.flat_sales`: one row per order line, a year of sales for three companies
 (293 rows, 149 orders, 3 companies). Customer name, email and city repeat on every
@@ -130,7 +130,7 @@ ERROR: null value in column "order_id" of relation "flat_sales" violates not-nul
 ```
 
 To get her in, the salesperson invents `SO-DEMO-FAKE-9999` with a `No product` line
-at zero price Ã¢â‚¬â€ and that fake sale then shows up in revenue reports:
+at zero price — and that fake sale then shows up in revenue reports:
 
 | order_id | product_name | quantity | unit_price |
 | --- | --- | --- | --- |
@@ -163,7 +163,7 @@ The sale is gone (correct) and so is the catalog entry (wrong).
 `npm run db:anomalies` runs all three, and every mutation runs inside a transaction
 that is rolled back, so the demo can be repeated and the data stays as it was.
 
-## 0002 Ã¢â‚¬â€ first normal form
+## 0002 — first normal form
 
 Rule: one value per cell, no repeating groups.
 
@@ -174,15 +174,15 @@ Chips'`), `quantity` (text holding `'2, 1'`).
 `line_no` so lines stay distinct, makes `quantity` an integer with a `quantity > 0`
 check. The migration checks itself: the number of split lines must equal the sum of
 the comma-separated parts of every flat row, so a split that loses a line fails the
-migration instead of silently shrinking the data (293 flat rows Ã¢â€ â€™ 297 lines).
+migration instead of silently shrinking the data (293 flat rows → 297 lines).
 
 Mistake I made and fixed: my first version took the product's price from the
-*latest* sale for every row, which quietly rewrote history Ã¢â‚¬â€ a line sold at 1,850
+*latest* sale for every row, which quietly rewrote history — a line sold at 1,850
 was recorded at the later 2,035. Atomic rows keep their own price; only a split
 row (which has no price in its cell) borrows the catalog value. A test now locks
 this down.
 
-## 0003 Ã¢â‚¬â€ second normal form
+## 0003 — second normal form
 
 Rule: every non-key column depends on the whole key.
 
@@ -192,11 +192,11 @@ dependencies are `customer_name`, `customer_email`, `customer_city` (they depend
 on the product alone). So they move into `customers_2nf`, `products_2nf`,
 `orders_2nf`, and `order_items_2nf` keeps only keys plus the facts about the line.
 
-`customers_2nf` keeps one city per customer Ã¢â‚¬â€ the value from their most recent
-order Ã¢â‚¬â€ which resolves the Lahore/Islamabad and Karachi/karachi conflicts in one
+`customers_2nf` keeps one city per customer — the value from their most recent
+order — which resolves the Lahore/Islamabad and Karachi/karachi conflicts in one
 place.
 
-## 0004 Ã¢â‚¬â€ third normal form, and the production tables
+## 0004 — third normal form, and the production tables
 
 Rule: no non-key column depends on another non-key column.
 
@@ -208,14 +208,14 @@ The production tables: `categories`, `customers`, `products`, `orders`,
 `order_items`.
 
 - **Tenant safety by key, not by trust.** `org_id` is on every row and inside every
-  primary key Ã¢â‚¬â€ `(org_id, order_id)`, `(org_id, product_id)`, and so on Ã¢â‚¬â€ and every
+  primary key — `(org_id, order_id)`, `(org_id, product_id)`, and so on — and every
   foreign key carries `org_id` too. A row in company B cannot point at company A's
   customer, product or order even if someone passes A's id: Postgres refuses it.
   The cross-tenant test asserts exactly that (`23503`).
 - **Rules in the database.** `NOT NULL` everywhere it matters, `CHECK` for positive
   quantities/prices and a plausible order date, `UNIQUE (org_id, email)`,
   `UNIQUE (org_id, name)` for categories and products. Uniqueness is per company,
-  so the same person can be a customer of two companies Ã¢â‚¬â€ and the test proves that
+  so the same person can be a customer of two companies — and the test proves that
   a duplicate email inside one company is refused (`23505`).
 - **`order_items.unit_price` stays, on purpose.** It is the price paid, a fact about
   the sale. It must not follow the catalog price, or every report for last year
@@ -238,7 +238,7 @@ another company's `org_id`, inside one transaction, idempotently:
 - it refuses an `orgId` that is not a plausible company id, and refuses to run
   before the demo data exists
 
-Verified on `dev`: `org-demo-stockroom` Ã¢â€ â€™ 4 categories, 5 customers, 11 products,
+Verified on `dev`: `org-demo-stockroom` → 4 categories, 5 customers, 11 products,
 51 orders, 101 order items, and a second run changes nothing. The test suite runs
 the same check on two throwaway companies.
 
@@ -293,8 +293,8 @@ whether to seed, and a second run changes nothing.
 - `BETTER_AUTH_URL=https://learn-mcp-step-05.raziasohail1987.workers.dev` is a plain
   variable in `cloudflare.config.ts` (it is public, and Better Auth builds its
   discovery metadata and redirects from it).
-- Verified after deploy: `GET /.well-known/oauth-protected-resource/mcp` Ã¢â€ â€™ 200,
-  unauthenticated `POST /mcp` Ã¢â€ â€™ 401 with a `WWW-Authenticate` header naming the
+- Verified after deploy: `GET /.well-known/oauth-protected-resource/mcp` → 200,
+  unauthenticated `POST /mcp` → 401 with a `WWW-Authenticate` header naming the
   resource metadata.
 
 ## ER diagram (3NF)
@@ -350,10 +350,10 @@ business-question answers): [claude.png](./claude.png) and [chatgpt.png](./chatg
 
 ## Test results
 
-- `npm run typecheck` Ã¢â‚¬â€ clean
-- `npm test` Ã¢â‚¬â€ 12/12 (workerd: auth, OAuth/CIMD flow, tool list, all four tools
+- `npm run typecheck` — clean
+- `npm test` — 12/12 (workerd: auth, OAuth/CIMD flow, tool list, all four tools
   advertised as read-only, and a clear error when `DATABASE_URL` is absent)
-- `npm run test:db` Ã¢â‚¬â€ 24/24 against the `step-05-test` branch: migrations in order,
+- `npm run test:db` — 24/24 against the `step-05-test` branch: migrations in order,
   1NF atomicity and line count, 2NF column shape, 3NF category reference, `org_id`
   in every table and key, cross-tenant refusal, all three anomalies fixed,
   constraints, price history, price-at-sale, idempotent seeding, the schema tool,

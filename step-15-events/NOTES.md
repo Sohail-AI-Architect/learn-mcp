@@ -11,7 +11,7 @@ https://learn-mcp-step-15.raziasohail1987.workers.dev/mcp
 
 ### Proof / verification
 - `npm run build:widgets` PASS. `npm run typecheck` PASS. `npm test` PASS (6 files, 26 tests). `npm run test:db` PASS (fail 0; includes `tests-db/events.test.ts` proving cross-tenant isolation + duplicate delivery ignored).
-- Deployed version `9f6aa66c-ddb1-4add-8118-e8c02e0032cd` to `https://learn-mcp-step-15.raziasohail1987.workers.dev` (events queue producer/consumer+DLQ active). Remote D1 auth migrations applied; Neon migrations applied. Demo users `alice.step15@example.com` / `bob.step15@example.com` (`Step15DemoPass!2026`) seeded with org memberships.
+- Deployed version `9f6aa66c-ddb1-4add-8118-e8c02e0032cd` to `https://learn-mcp-step-15.raziasohail1987.workers.dev` (events queue producer/consumer+DLQ active). Remote D1 auth migrations applied; Neon migrations applied. Demo users `alice.step15@example.com` / `bob.step15@example.com` (`<set-in-env-or-rotated-demo-password>`) seeded with org memberships.
 - Live MCP check: unauthenticated POST `/mcp` initialize -> 401 with `WWW-Authenticate: Bearer resource_metadata="https://learn-mcp-step-15.raziasohail1987.workers.dev/.well-known/oauth-protected-resource/mcp"`; protected-resource metadata returns 200.
 - Browser pane (1-connector rule): removed Step 14 connector from Claude and ChatGPT, added Step 15 connector on Claude (`plugins/yours`, step-15 visible) and attempted add on ChatGPT (Step 14 uninstalled). Screenshots: `claude.png`, `chatgpt.png`.
 - Events client support (per MCP extensions client support matrix / Step 15 note): Claude no Events support yet; ChatGPT webhook-only. The server keeps `list_recent_events` fallback and the rest of the server works.

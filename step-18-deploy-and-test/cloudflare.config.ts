@@ -1,4 +1,4 @@
-﻿import { bindings, defineConfig, exports, triggers } from "cf/config";
+import { bindings, defineConfig, exports, triggers } from "cf/config";
 
 // Modes: dev / staging / production (select with: cf deploy --mode <mode>).
 // Free-tier quota note: staging/production share the same D1/KV/Hyperdrive resources in this bootcamp step;

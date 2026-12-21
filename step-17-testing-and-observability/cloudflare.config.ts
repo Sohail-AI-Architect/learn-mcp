@@ -1,4 +1,4 @@
-﻿import { bindings, defineConfig, exports, triggers } from "cf/config";
+import { bindings, defineConfig, exports, triggers } from "cf/config";
 
 export default defineConfig({
 	worker: {

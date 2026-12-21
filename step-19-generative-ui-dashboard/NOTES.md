@@ -9,7 +9,7 @@ https://learn-mcp-step-19.raziasohail1987.workers.dev/mcp
 
 ### Proof / verification
 - `npm run build:widgets` PASS (dashboard 890 KB). `npm run typecheck` PASS. `npm test` PASS (8 files, 44 tests). `npm run test:db` PASS (59 tests, fail 0). `bash scripts/check-architecture.sh` PASS. `npm run eval:dashboard` PASS (20/20 contract cases). `npm run smoke:production` PASS.
-- Deployed version `ce99f3f4-06e4-4df3-9cf6-297fa61dfca1` to `https://learn-mcp-step-19.raziasohail1987.workers.dev` (mode production). Remote D1/Neon migrations applied. Demo users `alice.step19@example.com` / `bob.step19@example.com` (`Step19DemoPass!2026`) seeded with org memberships; shared org demo data seeded.
+- Deployed version `ce99f3f4-06e4-4df3-9cf6-297fa61dfca1` to `https://learn-mcp-step-19.raziasohail1987.workers.dev` (mode production). Remote D1/Neon migrations applied. Demo users `alice.step19@example.com` / `bob.step19@example.com` (`<set-in-env-or-rotated-demo-password>`) seeded with org memberships; shared org demo data seeded.
 - Live MCP check: POST `/mcp` initialize -> 401 with `WWW-Authenticate: Bearer resource_metadata="https://learn-mcp-step-19.raziasohail1987.workers.dev/.well-known/oauth-protected-resource/mcp"`; protected-resource metadata returns 200.
 - Browser pane (1-connector rule): removed Step 18 connector from Claude and ChatGPT before adding Step 19. ChatGPT connected to Step 19 and displayed two different intent-driven dashboards (customers, then cities). Claude connector was registered to the Step 19 MCP URL in the plugins UI (OAuth connect flow in-pane was flaky). Screenshots: `claude.png`, `chatgpt.png`.
 

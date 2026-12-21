@@ -1,4 +1,4 @@
-﻿import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { env } from "cloudflare:test";
 import worker from "../src/index";
 import { createCimdFetch } from "../src/cimd-fetch";

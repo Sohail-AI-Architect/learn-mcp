@@ -1,4 +1,4 @@
-﻿import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { env } from "cloudflare:test";
 import { tenantObjectName } from "../src/tenant";
 import type { UserState } from "../src/user-state";

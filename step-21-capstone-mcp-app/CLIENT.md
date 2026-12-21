@@ -1,4 +1,4 @@
-﻿# CLIENT.md — Stockroom Inventory (Step 21 Capstone)
+# CLIENT.md — Stockroom Inventory (Step 21 Capstone)
 
 ## Discovery notes (30-minute interview, sample small distributor)
 - Client: “Lahore Mini Distributors” (classmate/fictional small business), 8 staff, 1 manager, 1 stockroom lead.

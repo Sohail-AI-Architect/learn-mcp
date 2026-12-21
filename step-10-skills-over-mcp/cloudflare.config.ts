@@ -1,4 +1,4 @@
-﻿import { bindings, defineConfig } from "cf/config";
+import { bindings, defineConfig } from "cf/config";
 
 /**
  * Step 10's Cloudflare setup.

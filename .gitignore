@@ -30,3 +30,10 @@ __pycache__/
 *.err
 tail*.err
 
+# local scratch and temporary files
+.ext-tmp.txt
+_html_*.txt
+*.tmp
+*.bak
+*.orig
+

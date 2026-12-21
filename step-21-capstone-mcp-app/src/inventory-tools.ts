@@ -1,4 +1,4 @@
-﻿import { z } from "zod";
+import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/server";
 import { withTenant, requireRole } from "./tenant.ts";
 import { listSuppliers, listInventoryProducts, getInventoryDashboard, getPurchaseOrder, createPurchaseOrder, receiveStock } from "./inventory.js";

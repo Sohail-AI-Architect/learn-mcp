@@ -1,4 +1,4 @@
-﻿import assert from "node:assert/strict";
+import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Client } from "pg";
 import { forTenant, withPgClient } from "../src/db.ts";
@@ -200,7 +200,7 @@ test("planted bug 3: missing org_id predicate is caught by query-level check (RL
   // but the query-level check catches the missing predicate.
   await withPgClient(connectorUrl, async (client) => {
     const masked = await forTenant(client, { orgId: orgA }, async (tx) => {
-      // No org_id in WHERE â€” but RLS limits to orgA anyway.
+      // No org_id in WHERE — but RLS limits to orgA anyway.
       const res = await tx.query("select order_id, org_id from orders");
       return res.rows as Row[];
     });

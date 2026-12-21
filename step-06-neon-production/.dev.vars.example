@@ -1,4 +1,4 @@
-﻿BETTER_AUTH_SECRET=replace-with-a-random-32-char-secret
+BETTER_AUTH_SECRET=replace-with-a-random-32-char-secret
 BETTER_AUTH_URL=http://localhost:8787
 
 # Owner role (neondb_owner). Runs migrations, seeds and the schema tests, so it

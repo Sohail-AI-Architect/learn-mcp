@@ -1,4 +1,4 @@
-﻿import { createRoot } from "react-dom/client";
+import { createRoot } from "react-dom/client";
 import { useEffect, useState } from "react";
 
 type Status = {

@@ -1,4 +1,4 @@
-﻿import { Client, type ClientConfig } from "pg";
+import { Client, type ClientConfig } from "pg";
 
 export type TenantDbContext = { orgId: string };
 

@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Smoke test for a deployed Stockroom MCP server.
  * Usage: node --experimental-strip-types scripts/smoke-test.ts <base-url>
  * Checks:

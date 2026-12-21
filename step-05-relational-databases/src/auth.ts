@@ -1,4 +1,4 @@
-﻿import { betterAuth } from "better-auth";
+import { betterAuth } from "better-auth";
 import { symmetricDecrypt } from "better-auth/crypto";
 import { jwt, organization } from "better-auth/plugins";
 import { mcp } from "@better-auth/mcp";

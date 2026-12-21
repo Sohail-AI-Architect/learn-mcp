@@ -1,4 +1,4 @@
-﻿import { createRoot } from "react-dom/client";
+import { createRoot } from "react-dom/client";
 import { baseCss, useWidgetData } from "./shared";
 
 type Payload = { intent?: string; kpis?: {label:string; value:number}[]; lowStock?: any[]; purchaseOrdersByStatus?: any[]; recentMovements?: any[] };

@@ -1,4 +1,4 @@
-﻿# Cross-client manual test plan (Step 18)
+# Cross-client manual test plan (Step 18)
 
 Run the same checks in **claude.ai / Claude Desktop** and **ChatGPT** (custom MCP server) against the production URL after every release. Record pass/fail, notes, and screenshots.
 

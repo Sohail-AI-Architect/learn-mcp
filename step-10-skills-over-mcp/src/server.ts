@@ -1,4 +1,4 @@
-﻿import { McpServer } from "@modelcontextprotocol/server";
+import { McpServer } from "@modelcontextprotocol/server";
 import { registerAppTool } from "@modelcontextprotocol/ext-apps/server";
 import { AsyncLocalStorage } from "node:async_hooks";
 import type { Client } from "pg";
@@ -475,8 +475,8 @@ export function createServer(): McpServer {
         const text = options.customers.length === 0 || options.products.length === 0
           ? "The order form needs at least one customer and one product in this company."
           : `Order form ready: ${options.customers.length} customer(s) and ${options.products.length} product(s). ` +
-            `Customers include ${customerNames}${options.customers.length > 5 ? ", â€¦" : ""}. ` +
-            `Products include ${productNames}${options.products.length > 5 ? ", â€¦" : ""}.`;
+            `Customers include ${customerNames}${options.customers.length > 5 ? ", …" : ""}. ` +
+            `Products include ${productNames}${options.products.length > 5 ? ", …" : ""}.`;
         return {
           content: [{ type: "text", text }],
           structuredContent: options,

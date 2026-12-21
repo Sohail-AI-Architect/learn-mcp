@@ -9,7 +9,7 @@ https://learn-mcp-step-17.raziasohail1987.workers.dev/mcp
 
 ### Proof / verification
 - `npm run build:widgets` PASS. `npm run typecheck` PASS. `npm test` PASS (7 files, 32 tests). `npm run test:db` PASS (fail 0, duration_ms 156916.7874). `bash scripts/check-architecture.sh` PASS (ARCHITECTURE CHECK PASSED). `node --experimental-strip-types scripts/run-evals.ts --dry` produced eval results template (30 prompts; no API key in env, so automated Claude API run not executed here).
-- Deployed version `f21e42bb-0c01-41be-a4b5-36fede4f41d2` to `https://learn-mcp-step-17.raziasohail1987.workers.dev`. Remote D1/Neon migrations applied. Demo users `alice.step17@example.com` / `bob.step17@example.com` (`Step17DemoPass!2026`) seeded with org memberships; shared org demo data seeded.
+- Deployed version `f21e42bb-0c01-41be-a4b5-36fede4f41d2` to `https://learn-mcp-step-17.raziasohail1987.workers.dev`. Remote D1/Neon migrations applied. Demo users `alice.step17@example.com` / `bob.step17@example.com` (`<set-in-env-or-rotated-demo-password>`) seeded with org memberships; shared org demo data seeded.
 - Live MCP check: POST `/mcp` initialize (with MCP Accept header) -> 401 with `WWW-Authenticate: Bearer resource_metadata="https://learn-mcp-step-17.raziasohail1987.workers.dev/.well-known/oauth-protected-resource/mcp"`; protected-resource metadata returns 200.
 - Browser pane (1-connector rule): removed Step 16 connector from Claude and ChatGPT, added Step 17 on Claude (`plugins/yours`, step-17 visible) and attempted add on ChatGPT. Screenshots: `claude.png`, `chatgpt.png`.
 

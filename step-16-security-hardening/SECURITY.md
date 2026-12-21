@@ -1,4 +1,4 @@
-﻿# SECURITY.md — Step 16 Security Hardening (Stockroom MCP Server)
+# SECURITY.md — Step 16 Security Hardening (Stockroom MCP Server)
 
 ## Threat model
 

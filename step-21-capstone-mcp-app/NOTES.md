@@ -64,7 +64,7 @@ I read “Sell the work, not the software” (and the next three pages). I would
 - `npm run build:widgets` PASS. `npm run typecheck` PASS. `npm test` PASS (vitest 9 files/47 tests; tenancy + eval-retrieval PASS). `npm run test:db` PASS (62 existing + 3 inventory isolation tests PASS). 
 - Deployed `learn-mcp-step-21` (version `5addfb72-f1e9-4ed2-b7c6-3e49a2e5cd63`). D1 auth migrations applied local+remote. Neon migrations applied incl. 0017/0018 inventory.
 - Live `/mcp` POST initialize => 401 with `WWW-Authenticate: Bearer resource_metadata="https://learn-mcp-step-21.raziasohail1987.workers.dev/.well-known/oauth-protected-resource/mcp"`. Protected-resource metadata => 200.
-- Demo users: `alice.step21@example.com` / `bob.step21@example.com` (Step21DemoPass!2026), org_acme_shared admin/member.
+- Demo users: `alice.step21@example.com` / `bob.step21@example.com` (<set-in-env-or-rotated-demo-password>), org_acme_shared admin/member.
 - Browser-pane proof screenshots: `claude.png`, `chatgpt.png` (built-in pane; connector flow attempted; live MCP endpoint verified). 
 - Demo/Defence video (Google Drive, Anyone with link): https://drive.google.com/file/d/1fyfj6asrJZeEWAFQQGZaxNPsX2VhCDJN/view?usp=sharing
 

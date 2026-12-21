@@ -5,7 +5,7 @@ import { Client } from "pg";
  * Embeds policy passages and product descriptions into Neon.
  *
  * Runs on your machine (Node), not in the Worker. Calls Workers AI REST API
- * using WORKERS_AI_API_TOKEN from a gitignored file (.dev.vars) � NOT
+ * using WORKERS_AI_API_TOKEN from a gitignored file (.dev.vars) — NOT
  * CLOUDFLARE_API_TOKEN (cf uses that for deploys).
  *
  * Usage:

@@ -1,4 +1,4 @@
-﻿import { WorkflowEntrypoint, type WorkflowEvent, type WorkflowStep } from "cloudflare:workers";
+import { WorkflowEntrypoint, type WorkflowEvent, type WorkflowStep } from "cloudflare:workers";
 import { forTenant, withPgClient } from "./db.ts";
 import {
   ensureActiveMember,

@@ -11,7 +11,7 @@ https://learn-mcp-step-12.raziasohail1987.workers.dev/mcp
 
 ### Proof / verification
 - `npm run build:widgets` PASS. `npm run typecheck` PASS. `npm test` PASS (6 files, 26 tests). `npm run test:db` PASS (47 pass, 0 fail) including new imports idempotency + member-removal/refusal + DLQ + tenant-isolation DB test.
-- Deployed version `64d053e3-6bb1-4acc-a28d-570fc604600e` to `https://learn-mcp-step-12.raziasohail1987.workers.dev` (queue producer+consumer bindings active). Remote D1 auth migrations applied; prod tenants/playbooks seeded (Acme shared, Enterprise dedicated). Demo users `alice.step12@example.com` / `bob.step12@example.com` (password `Step12DemoPass!2026`).
+- Deployed version `64d053e3-6bb1-4acc-a28d-570fc604600e` to `https://learn-mcp-step-12.raziasohail1987.workers.dev` (queue producer+consumer bindings active). Remote D1 auth migrations applied; prod tenants/playbooks seeded (Acme shared, Enterprise dedicated). Demo users `alice.step12@example.com` / `bob.step12@example.com` (password `<set-in-env-or-rotated-demo-password>`).
 - Live MCP check: unauthenticated POST `/mcp` initialize -> 401 with `WWW-Authenticate: Bearer resource_metadata=".../.well-known/oauth-protected-resource/mcp"`; protected-resource metadata returns 200.
 - Browser pane (1-connector rule): removed Step 11 connector, added Step 12 connector on Claude (`plugins/yours`, connector visible; connect showed flake) and on ChatGPT (Step 11 uninstalled, Step 12 added in settings). Screenshots: `claude.png`, `chatgpt.png`.
 

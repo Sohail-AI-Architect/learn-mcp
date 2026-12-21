@@ -11,7 +11,7 @@ https://learn-mcp-step-13.raziasohail1987.workers.dev/mcp
 
 ### Proof / verification
 - `npm run build:widgets` PASS. `npm run typecheck` PASS. `npm test` PASS (6 files, 26 tests). `npm run test:db` PASS (50 pass, 0 fail) including workflow publish authority tests (demoted/removed approver refused, removed starter refused, authorized publish idempotent).
-- Deployed version `e73213cd-6f89-4b92-b11e-ea1652e04033` to `https://learn-mcp-step-13.raziasohail1987.workers.dev` (workflow binding + queue producer/consumer/DLQ active). Remote D1 auth migrations applied; prod tenants/playbooks seeded (Acme shared, Enterprise dedicated). Demo users `alice.step13@example.com` / `bob.step13@example.com` (password `Step13DemoPass!2026`).
+- Deployed version `e73213cd-6f89-4b92-b11e-ea1652e04033` to `https://learn-mcp-step-13.raziasohail1987.workers.dev` (workflow binding + queue producer/consumer/DLQ active). Remote D1 auth migrations applied; prod tenants/playbooks seeded (Acme shared, Enterprise dedicated). Demo users `alice.step13@example.com` / `bob.step13@example.com` (password `<set-in-env-or-rotated-demo-password>`).
 - Live MCP check: unauthenticated POST `/mcp` initialize -> 401 with `WWW-Authenticate: Bearer resource_metadata=".../.well-known/oauth-protected-resource/mcp"`; protected-resource metadata returns 200.
 - Browser pane (1-connector rule): removed Step 12 connector, added Step 13 connector on Claude (`plugins/yours`, connector visible; connect flake) and on ChatGPT (Step 12 uninstalled, Step 13 added in settings). Screenshots: `claude.png`, `chatgpt.png`.
 

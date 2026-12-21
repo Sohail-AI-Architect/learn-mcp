@@ -1,4 +1,4 @@
-﻿# Release checklist (Step 18)
+# Release checklist (Step 18)
 
 ## Before merge / deploy
 - [ ] `npm run release:check` passes (widgets build, typecheck, vitest, architecture check).

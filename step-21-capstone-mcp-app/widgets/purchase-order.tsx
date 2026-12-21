@@ -1,4 +1,4 @@
-﻿import { createRoot } from "react-dom/client";
+import { createRoot } from "react-dom/client";
 import { baseCss, useWidgetData } from "./shared";
 
 type Item = { product_id: string; sku: string; name: string; quantity: number; unit_cost: number; line_total: number };

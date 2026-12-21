@@ -20,7 +20,7 @@ https://learn-mcp-step-10.raziasohail1987.workers.dev/mcp
 
 ## Demo / evidence
 - Live MCP URL returns 401 + `WWW-Authenticate: Bearer resource_metadata="https://learn-mcp-step-10.raziasohail1987.workers.dev/.well-known/oauth-protected-resource/mcp"` for unauthenticated POST /mcp; protected resource metadata returns 200.
-- Demo users seeded: `alice.step10@example.com` / `Step10DemoPass!2026` (org_acme_shared, Acme playbook) and `bob.step10@example.com` / `Step10DemoPass!2026` (org_enterprise_dedicated, Enterprise playbook). Distinct playbooks stored in prod Neon (shared/dedicated DBs).
+- Demo users seeded: `alice.step10@example.com` / `<set-in-env-or-rotated-demo-password>` (org_acme_shared, Acme playbook) and `bob.step10@example.com` / `<set-in-env-or-rotated-demo-password>` (org_enterprise_dedicated, Enterprise playbook). Distinct playbooks stored in prod Neon (shared/dedicated DBs).
 - Screenshots: `claude.png` and `chatgpt.png` saved in `step-10-skills-over-mcp/`.
 
 ## Reflection

@@ -1,4 +1,4 @@
-﻿import assert from "node:assert/strict";
+import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Client } from "pg";
 import { applyStripeEvent, getCompanyPlan, planForName, recordCheckoutSession } from "../src/billing.ts";

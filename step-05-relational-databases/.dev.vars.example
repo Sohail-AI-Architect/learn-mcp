@@ -1,4 +1,4 @@
-﻿BETTER_AUTH_SECRET=replace-with-a-random-32-char-secret
+BETTER_AUTH_SECRET=replace-with-a-random-32-char-secret
 BETTER_AUTH_URL=http://localhost:8787
 # Local only: production keeps this in a Worker secret (cf workers secrets update DATABASE_URL).
 DATABASE_URL=postgresql://user:password@host/dbname?sslmode=require

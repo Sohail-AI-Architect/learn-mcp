@@ -1,4 +1,4 @@
-﻿import { Client } from "pg";
+import { Client } from "pg";
 
 /**
  * Seeds two realistic orgs (org-a, org-b) for RLS/multi-tenant verification.

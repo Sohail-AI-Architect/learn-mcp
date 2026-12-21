@@ -1,4 +1,4 @@
-﻿import assert from "node:assert/strict";
+import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Client } from "pg";
 import { BUSINESS_QUESTIONS, compareDesigns, runBusinessQuestion } from "../src/sales.ts";

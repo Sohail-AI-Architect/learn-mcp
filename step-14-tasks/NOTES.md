@@ -11,7 +11,7 @@ https://learn-mcp-step-14.raziasohail1987.workers.dev/mcp
 
 ### Proof / verification
 - `npm run build:widgets` PASS. `npm run typecheck` PASS. `npm test` PASS (6 files, 26 tests). `npm run test:db` PASS (fail 0; includes workflow authority + tenant-isolation task tests and import idempotency/DLQ tests).
-- Deployed version `5e94e435-d2d2-49f9-9c92-900c7d501196` to `https://learn-mcp-step-14.raziasohail1987.workers.dev` (workflow + queue producer/consumer/DLQ active). Remote D1 auth migrations applied; prod tenants/playbooks present on shared Neon branch; demo users `alice.step14@example.com` / `bob.step14@example.com` (password `Step14DemoPass!2026`) seeded with org memberships.
+- Deployed version `5e94e435-d2d2-49f9-9c92-900c7d501196` to `https://learn-mcp-step-14.raziasohail1987.workers.dev` (workflow + queue producer/consumer/DLQ active). Remote D1 auth migrations applied; prod tenants/playbooks present on shared Neon branch; demo users `alice.step14@example.com` / `bob.step14@example.com` (password `<set-in-env-or-rotated-demo-password>`) seeded with org memberships.
 - Live MCP check: unauthenticated POST `/mcp` initialize -> 401 with `WWW-Authenticate: Bearer resource_metadata="https://learn-mcp-step-14.raziasohail1987.workers.dev/.well-known/oauth-protected-resource/mcp"`; protected-resource metadata returns 200.
 - Browser pane (1-connector rule): removed Step 13 connector from Claude and ChatGPT, added Step 14 connector on Claude (`plugins/yours`, step-14 visible) and attempted add on ChatGPT (Step 13 uninstalled). Screenshots: `claude.png`, `chatgpt.png`.
 

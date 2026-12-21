@@ -1,4 +1,4 @@
-﻿import test from "node:test";
+import test from "node:test";
 import assert from "node:assert/strict";
 import { withPgClient, forTenant } from "../src/db.ts";
 import { processImportBatch, markImportRowsFailedFromDlq, type ImportBatchMessage } from "../src/imports.ts";

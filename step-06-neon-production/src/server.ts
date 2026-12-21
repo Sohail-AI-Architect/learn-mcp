@@ -1,4 +1,4 @@
-﻿import { McpServer } from "@modelcontextprotocol/server";
+import { McpServer } from "@modelcontextprotocol/server";
 import { AsyncLocalStorage } from "node:async_hooks";
 import type { Client } from "pg";
 import { z } from "zod";
