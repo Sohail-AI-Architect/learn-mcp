@@ -14,6 +14,8 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
+STEP_NUMBERS = range(1, 22)
+SQL_MIGRATION_RE = re.compile(r"^(\d{4})_[a-z0-9_]+\.sql$")
 
 BINARY_EXTENSIONS = {
     ".png",
@@ -152,6 +154,94 @@ def is_placeholder_postgres(match: re.Match[str]) -> bool:
     return False
 
 
+def step_directory(blobs: dict[str, bytes], number: int) -> str | None:
+    prefix = f"step-{number:02d}-"
+    matches = sorted({path.split("/", 1)[0] for path in blobs if path.startswith(prefix)})
+    return matches[0] if len(matches) == 1 else None
+
+
+def check_step_configs_and_migrations(
+    blobs: dict[str, bytes],
+) -> tuple[list[str], int, int]:
+    """Validate step config type and SQL migration naming/sequencing."""
+    errors: list[str] = []
+    migration_dirs = 0
+    migration_files = 0
+
+    for number in STEP_NUMBERS:
+        step = step_directory(blobs, number)
+        if step is None:
+            errors.append(f"missing or ambiguous step directory: step-{number:02d}-*")
+            continue
+
+        has_wrangler = f"{step}/wrangler.jsonc" in blobs
+        has_cloudflare = f"{step}/cloudflare.config.ts" in blobs
+        if number <= 2:
+            if not has_wrangler:
+                errors.append(
+                    f"missing legacy Wrangler config: {step}/wrangler.jsonc"
+                )
+            if has_cloudflare:
+                errors.append(
+                    f"unexpected Cloudflare CLI config for step {number:02d}: "
+                    f"{step}/cloudflare.config.ts"
+                )
+        else:
+            if not has_cloudflare:
+                errors.append(
+                    f"missing Cloudflare CLI config for step {number:02d}: "
+                    f"{step}/cloudflare.config.ts"
+                )
+            if has_wrangler:
+                errors.append(
+                    f"legacy wrangler.jsonc must not remain for step {number:02d}: "
+                    f"{step}/wrangler.jsonc"
+                )
+
+    for number in range(4, 22):
+        step = step_directory(blobs, number)
+        if step is None:
+            continue
+        for relative_dir in ("migrations", "db/migrations" if number >= 5 else None):
+            if relative_dir is None:
+                continue
+            migration_dirs += 1
+            dir_prefix = f"{step}/{relative_dir}/"
+            sql_paths = sorted(
+                path
+                for path in blobs
+                if path.startswith(dir_prefix)
+                and "/" not in path[len(dir_prefix) :]
+                and path.endswith(".sql")
+            )
+            if not sql_paths:
+                errors.append(f"missing SQL migrations: {dir_prefix}")
+                continue
+
+            numbered: list[tuple[int, str]] = []
+            for path in sql_paths:
+                filename = path[len(dir_prefix) :]
+                match = SQL_MIGRATION_RE.match(filename)
+                if not match:
+                    errors.append(f"invalid SQL migration filename: {path}")
+                    continue
+                if not blobs[path].strip():
+                    errors.append(f"empty SQL migration: {path}")
+                numbered.append((int(match.group(1)), filename))
+
+            numbered.sort()
+            actual = [number for number, _ in numbered]
+            expected = list(range(1, len(numbered) + 1))
+            if actual != expected:
+                errors.append(
+                    f"non-sequential SQL migrations in {dir_prefix}: "
+                    f"found {actual}, expected {expected}"
+                )
+            migration_files += len(sql_paths)
+
+    return errors, migration_dirs, migration_files
+
+
 def main() -> int:
     errors: list[str] = []
     blobs = load_index_blobs()
@@ -159,6 +249,11 @@ def main() -> int:
     missing = [path for path in REQUIRED_FILES if path not in blobs]
     for path in missing:
         errors.append(f"missing required file: {path}")
+
+    config_errors, migration_dirs, migration_files = (
+        check_step_configs_and_migrations(blobs)
+    )
+    errors.extend(config_errors)
 
     text_files = 0
     for path, data in blobs.items():
@@ -213,7 +308,11 @@ def main() -> int:
             print(f"  ... and {len(errors) - 200} more")
         return 1
 
-    print("PASS: required files, encoding, LF endings, and secret scan are clean.")
+    print(
+        f"PASS: required files, encoding, LF endings, secret scan, "
+        f"{len(list(STEP_NUMBERS))} step configs and {migration_files} SQL migrations "
+        f"across {migration_dirs} directories are clean."
+    )
     return 0
 
 

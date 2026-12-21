@@ -21,33 +21,59 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Check files, encoding, LF endings and secrets
+      - name: Check files, encoding, LF endings, secrets, configs and migrations
         run: python scripts/ci_hygiene.py
 
-  capstone:
-    name: Capstone build, typecheck and unit tests
+  steps-matrix:
+    name: ${{ matrix.step }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        step:
+          - step-01-hello-world
+          - step-02-tool-design
+          - step-03-resources-and-prompts
+          - step-04-auth
+          - step-05-relational-databases
+          - step-06-neon-production
+          - step-07-multi-tenancy
+          - step-08-semantic-search-pgvector
+          - step-09-generative-ui-mcp-apps
+          - step-10-skills-over-mcp
+          - step-11-durable-objects
+          - step-12-queues
+          - step-13-cloudflare-workflows
+          - step-14-tasks
+          - step-15-events
+          - step-16-security-hardening
+          - step-17-testing-and-observability
+          - step-18-deploy-and-test
+          - step-19-generative-ui-dashboard
+          - step-20-billing-and-distribution
+          - step-21-capstone-mcp-app
     defaults:
       run:
-        working-directory: step-21-capstone-mcp-app
+        # Every step is self-contained and runs its own scripts.
+        working-directory: ${{ matrix.step }}
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-node@v4
         with:
-          # Cloudflare CLI (cf 1.1) requires Node.js 22 or newer.
+          # Cloudflare CLI (cf 1.x) requires Node.js 22 or newer.
           node-version: "22"
           cache: "npm"
-          cache-dependency-path: step-21-capstone-mcp-app/package-lock.json
+          cache-dependency-path: ${{ matrix.step }}/package-lock.json
 
       - name: Install dependencies
         run: npm ci
 
-      - name: Build widgets
-        run: npm run build:widgets
+      - name: Build widgets (steps that have widgets)
+        run: npm run build:widgets --if-present
 
       - name: Typecheck
         run: npm run typecheck
 
-      - name: Unit tests
+      - name: Unit tests (no .dev.vars or live databases)
         run: npx vitest run
