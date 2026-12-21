@@ -35,7 +35,8 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          # Cloudflare CLI (cf 1.1) requires Node.js 22 or newer.
+          node-version: "22"
           cache: "npm"
           cache-dependency-path: step-21-capstone-mcp-app/package-lock.json
 

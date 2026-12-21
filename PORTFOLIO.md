@@ -67,7 +67,7 @@ Verified locally during the repository cleanup:
 Root GitHub Actions CI (`.github/workflows/ci.yml`) runs:
 
 1. **Repository hygiene:** required files, no tracked `.env`/`.dev.vars`, UTF-8 without BOM, no NUL or `U+FFFD`, LF line endings, and a secret-pattern scan (with placeholders and lockfile integrity hashes allowlisted).
-2. **Capstone:** Node 20 install, widget build, typecheck and `npx vitest run`.
+2. **Capstone:** Node 22 install, widget build, typecheck and `npx vitest run`.
 
 Run the same checks locally:
 
