@@ -8,7 +8,6 @@ describe("Step 20 billing", () => {
   it("twenty tool calls at once can't go past the usage limit (DO counts them one at a time)", async () => {
     const id = env.BILLING_USAGE.idFromName("org:test-concurrency-" + Date.now());
     const stub = env.BILLING_USAGE.get(id);
-    // @ts-expect-error - DO RPC method
     const limit = 5;
     const results = await Promise.all(Array.from({ length: 20 }, () => (stub as any).checkAndConsume("2026-12", limit, 1)));
     const allowed = results.filter((r: any) => r.allowed).length;
