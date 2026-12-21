@@ -41,10 +41,8 @@ create table if not exists "invitation" ("id" text not null primary key, "organi
 let schemaReady = false;
 async function ensureSchema(db: D1Database) {
   if (schemaReady) return;
-  const statements = MIGRATION_SQL.split(";").map((s) => s.trim()).filter(Boolean);
-  for (const sql of statements) {
-    await db.prepare(sql).run();
-  }
+  // Apply the same Better Auth D1 migration used by this step (idempotent IF NOT EXISTS).
+  await db.exec(MIGRATION_SQL);
   schemaReady = true;
 }
 
@@ -74,6 +72,26 @@ describe("auth guardrails", () => {
     expect(www.toLowerCase()).toContain("bearer");
     // Should point clients at protected-resource metadata / authorization.
     expect(www).toMatch(/resource_metadata|as_uri|realm/i);
+  });
+
+  it("serves protected-resource metadata and keeps WWW-Authenticate metadata URL consistent", async () => {
+    const envObj = getEnv();
+    await ensureSchema(envObj.DB);
+    const { res } = await rpc({ jsonrpc: "2.0", id: 1, method: "tools/list", params: {} });
+    const www = res.headers.get("www-authenticate") ?? "";
+    const match = www.match(/resource_metadata="([^"]+)"/i);
+    expect(match?.[1]).toBe("https://example.com/.well-known/oauth-protected-resource/mcp");
+
+    const metaRes = await worker.fetch(
+      new Request("https://example.com/.well-known/oauth-protected-resource/mcp", { method: "GET" }),
+      envObj,
+      {} as ExecutionContext,
+    );
+    expect(metaRes.status).toBe(200);
+    const body = await metaRes.json() as { resource?: string; authorization_servers?: string[] };
+    expect(body.resource).toBe("https://example.com/mcp");
+    expect(Array.isArray(body.authorization_servers)).toBe(true);
+    expect(body.authorization_servers?.[0]).toContain("https://example.com");
   });
 });
 

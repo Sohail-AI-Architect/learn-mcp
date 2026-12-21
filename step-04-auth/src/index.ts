@@ -320,6 +320,7 @@ export default {
     // issuer, audience, expiry) and returns a 401 + WWW-Authenticate discovery
     // challenge when it is missing or invalid.
     if (url.pathname === "/mcp") {
+      const resource = `${new URL(env.BETTER_AUTH_URL.trim()).origin}/mcp`;
       const protectedHandler = requireMcpAuth(auth, async (authedRequest, accessTokenClaims) => {
         let identity;
         try {
@@ -334,7 +335,7 @@ export default {
         return runWithDb(env.DB, () =>
           runWithContext({ identity, kv: env.NOTES }, () => mcpHandler(authedRequest, env as unknown as Record<string, unknown>, ctx)),
         );
-      }, { resource: `${new URL(env.BETTER_AUTH_URL.trim()).origin}/mcp` });
+      }, { resource });
 
       return protectedHandler(request);
     }
