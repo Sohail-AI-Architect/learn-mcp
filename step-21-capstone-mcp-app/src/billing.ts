@@ -181,14 +181,28 @@ async function hmacSha256Hex(secret: string, payload: string): Promise<string> {
   return [...new Uint8Array(sig)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-export async function verifyStripeSignature(rawBody: string, header: string | null, secret: string): Promise<boolean> {
+export const DEFAULT_STRIPE_WEBHOOK_TOLERANCE_SECONDS = 300;
+
+export async function verifyStripeSignature(
+  rawBody: string,
+  header: string | null,
+  secret: string,
+  toleranceSeconds = DEFAULT_STRIPE_WEBHOOK_TOLERANCE_SECONDS,
+  nowSeconds = Math.floor(Date.now() / 1000),
+): Promise<boolean> {
   if (!header || !secret) return false;
+  if (!Number.isFinite(toleranceSeconds) || toleranceSeconds < 0) return false;
   const parts = Object.fromEntries(header.split(",").map((p) => {
     const i = p.indexOf("=");
     return [p.slice(0, i).trim(), p.slice(i + 1).trim()];
   }));
-  const t = parts["t"]; const v1 = parts["v1"];
+  const t = parts["t"];
+  const v1 = parts["v1"];
   if (!t || !v1) return false;
+  const timestamp = Number(t);
+  if (!Number.isFinite(timestamp) || !Number.isInteger(timestamp) || timestamp <= 0) return false;
+  // Reject expired timestamps and timestamps unreasonably far in the future.
+  if (Math.abs(nowSeconds - timestamp) > toleranceSeconds) return false;
   const expected = await hmacSha256Hex(secret, `${t}.${rawBody}`);
   return timingSafeEqual(expected, v1);
 }

@@ -1,8 +1,15 @@
 import { describe, it, expect } from "vitest";
 import { env } from "cloudflare:test";
 import { BillingUsage } from "../src/billing-usage";
-import { planForName } from "../src/billing";
+import { planForName, verifyStripeSignature, DEFAULT_STRIPE_WEBHOOK_TOLERANCE_SECONDS } from "../src/billing";
 import { requireRole } from "../src/tenant";
+
+async function stripeSignatureHeader(secret: string, timestamp: number, rawBody: string): Promise<string> {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const sig = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(`${timestamp}.${rawBody}`));
+  const v1 = [...new Uint8Array(sig)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  return `t=${timestamp},v1=${v1}`;
+}
 
 describe("Step 20 billing", () => {
   it("twenty tool calls at once can't go past the usage limit (DO counts them one at a time)", async () => {
@@ -28,5 +35,40 @@ describe("Step 20 billing", () => {
     expect(planForName("free").monthlyToolCalls).toBe(50);
     expect(planForName("pro").monthlyToolCalls).toBe(500);
     expect(planForName("team").monthlyToolCalls).toBe(2000);
+  });
+
+  it("Stripe signature: accepts valid signature within tolerance", async () => {
+    const secret = "whsec_test";
+    const rawBody = JSON.stringify({ id: "evt_1", type: "checkout.session.completed" });
+    const now = 1_700_000_000;
+    const header = await stripeSignatureHeader(secret, now - 30, rawBody);
+    await expect(verifyStripeSignature(rawBody, header, secret, DEFAULT_STRIPE_WEBHOOK_TOLERANCE_SECONDS, now)).resolves.toBe(true);
+  });
+
+  it("Stripe signature: rejects expired timestamp", async () => {
+    const secret = "whsec_test";
+    const rawBody = "{\"ok\":true}";
+    const now = 1_700_000_000;
+    const header = await stripeSignatureHeader(secret, now - 301, rawBody);
+    await expect(verifyStripeSignature(rawBody, header, secret, 300, now)).resolves.toBe(false);
+  });
+
+  it("Stripe signature: rejects future timestamp beyond tolerance", async () => {
+    const secret = "whsec_test";
+    const rawBody = "{\"ok\":true}";
+    const now = 1_700_000_000;
+    const header = await stripeSignatureHeader(secret, now + 301, rawBody);
+    await expect(verifyStripeSignature(rawBody, header, secret, 300, now)).resolves.toBe(false);
+  });
+
+  it("Stripe signature: rejects invalid signature and malformed header", async () => {
+    const secret = "whsec_test";
+    const rawBody = "{\"ok\":true}";
+    const now = 1_700_000_000;
+    const valid = await stripeSignatureHeader(secret, now, rawBody);
+    const bad = valid.replace(/v1=[a-f0-9]+/, "v1=deadbeef");
+    await expect(verifyStripeSignature(rawBody, bad, secret, 300, now)).resolves.toBe(false);
+    await expect(verifyStripeSignature(rawBody, "t=not-a-number,v1=abc", secret, 300, now)).resolves.toBe(false);
+    await expect(verifyStripeSignature(rawBody, null, secret, 300, now)).resolves.toBe(false);
   });
 });

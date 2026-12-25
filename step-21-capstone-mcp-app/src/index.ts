@@ -233,6 +233,50 @@ function renderSignInPage(oauthQuery: string): string {
 </html>`;
 }
 
+function renderBillingPage(kind: "success" | "cancel" | "upgrade", plan?: string | null): string {
+  const safePlan = plan === "pro" || plan === "team" || plan === "free" ? plan : null;
+  const title =
+    kind === "success" ? "Checkout returned" :
+    kind === "cancel" ? "Checkout canceled" :
+    "Plan upgrade";
+  const lead =
+    kind === "success"
+      ? "Stripe Checkout redirected you back to Stockroom. This redirect does not confirm payment."
+      : kind === "cancel"
+        ? "No payment was completed and no plan was changed."
+        : "Use the Stockroom MCP tool to request a secure Stripe Checkout link.";
+  const detail =
+    kind === "success"
+      ? "Your plan changes only after Stockroom receives and verifies the Stripe webhook. If payment completed, the new plan will appear after webhook confirmation."
+      : kind === "cancel"
+        ? "You can return to your MCP client and request a new checkout link if you still want to upgrade."
+        : "Checkout opens outside chat on Stripe. Card details never pass through chat, and plan changes apply only after verified Stripe webhook confirmation.";
+  const planLine = safePlan ? `<p><strong>Requested plan:</strong> ${escapeHtml(safePlan)}</p>` : "";
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>${escapeHtml(title)}</title>
+  <style>
+    body { font-family: system-ui, -apple-system, Segoe UI, sans-serif; background: #f6f7f9; color: #1a1a1a; margin: 0; padding: 24px; }
+    .card { max-width: 560px; margin: 40px auto; background: #fff; border: 1px solid #d9dde3; border-radius: 10px; padding: 24px; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
+    h1 { margin: 0 0 8px; font-size: 22px; }
+    p { margin: 0 0 12px; color: #444; font-size: 14px; line-height: 1.5; }
+    .note { padding: 10px 12px; background: #f3f5f7; border-radius: 6px; font-size: 13px; color: #333; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>${escapeHtml(title)}</h1>
+    <p>${escapeHtml(lead)}</p>
+    ${planLine}
+    <p class="note">${escapeHtml(detail)}</p>
+  </div>
+</body>
+</html>`;
+}
+
 function renderConsentPage(oauthQuery: string, url: URL): string {
   const queryJson = safeJsonForScript(oauthQuery);
   const clientId = url.searchParams.get("client_id") || "Unknown client";
@@ -392,6 +436,17 @@ export default {
     if (request.method === "GET" && url.pathname === "/consent") {
       const oauthQuery = url.search.slice(1);
       return htmlResponse(renderConsentPage(oauthQuery, url));
+    }
+
+    // Billing return pages (no payment confirmation; webhook is the source of truth).
+    if (request.method === "GET" && url.pathname === "/billing/success") {
+      return htmlResponse(renderBillingPage("success"));
+    }
+    if (request.method === "GET" && url.pathname === "/billing/cancel") {
+      return htmlResponse(renderBillingPage("cancel"));
+    }
+    if (request.method === "GET" && url.pathname === "/billing/upgrade") {
+      return htmlResponse(renderBillingPage("upgrade", url.searchParams.get("plan")));
     }
 
     // Stripe webhook (no signed-in user). Signature is verified against the raw body.
