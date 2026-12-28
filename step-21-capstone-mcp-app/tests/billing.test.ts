@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { env } from "cloudflare:test";
-import { planForName } from "../src/billing";
+import { planForName, verifyStripeSignature } from "../src/billing";
 import { requireRole } from "../src/tenant";
 
 describe("Step 21 billing", () => {
@@ -28,4 +28,18 @@ describe("Step 21 billing", () => {
     expect(planForName("pro").monthlyToolCalls).toBe(500);
     expect(planForName("team").monthlyToolCalls).toBe(2000);
   });
+});
+
+it("accepts rotating webhook signatures but rejects stale or altered events", async () => {
+  const secret = crypto.randomUUID();
+  const bytes = new TextEncoder();
+  const key = await crypto.subtle.importKey("raw", bytes.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const now = Math.floor(Date.now() / 1000);
+  for (const t of [now, now - 600, now + 600]) {
+    const raw = await crypto.subtle.sign("HMAC", key, bytes.encode(String(t) + ".{}"));
+    const hex = Array.from(new Uint8Array(raw), b => b.toString(16).padStart(2, "0")).join("");
+    const header = "t=" + t + ",v1=" + hex + ",v1=other";
+    expect(await verifyStripeSignature("{}", header, secret)).toBe(t === now);
+    expect(await verifyStripeSignature("[]", header, secret)).toBe(false);
+  }
 });

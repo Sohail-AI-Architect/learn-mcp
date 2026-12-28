@@ -67,3 +67,11 @@ describe("stateless /mcp", () => {
     expect(reply.error).toBeDefined();
   });
 });
+
+it("rejects blank and oversize names at the protocol boundary", async () => {
+  for (const name of ["   ", "x".repeat(81)]) {
+    const reply = await rpc({ jsonrpc: "2.0", id: 101, method: "tools/call", params: { name: "greet", arguments: { name } } });
+    expect(reply.result?.isError).toBe(true);
+    expect(reply.result?.structuredContent).toBeUndefined();
+  }
+});

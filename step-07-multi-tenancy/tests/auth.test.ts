@@ -317,3 +317,11 @@ describe("discovery endpoints sanitize base URL", () => {
     expect(checked.length, "expected to find at least one auth-server metadata endpoint").toBeGreaterThan(0);
   });
 });
+
+it("bounds metadata bodies and supplies a cancellation signal", async () => {
+  const client = createCimdFetch({ fetch: async (_url, init) => {
+    expect(init?.signal).toBeDefined();
+    return new Response("x".repeat(65537));
+  } });
+  await expect(client("https://example.org/client.json")).rejects.toThrow("64 KiB");
+});

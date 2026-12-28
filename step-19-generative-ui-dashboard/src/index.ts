@@ -13,6 +13,7 @@ import { SalesReportWorkflow } from "./sales-report-workflow.ts";
 export { UserState, SalesReportWorkflow };
 
 type Env = ServerEnv & ImportDbEnv & {
+  APP_MODE?: string;
   DB: D1Database;
   BETTER_AUTH_SECRET: string;
   BETTER_AUTH_URL: string;
@@ -364,6 +365,16 @@ async function handleAcceptInvitation(request: Request, env: Env, auth: ReturnTy
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
+    if (url.pathname === "/_staging/ready") {
+      if (request.method !== "GET" || env.APP_MODE !== "staging" ||
+          url.origin !== env.BETTER_AUTH_URL || !url.hostname.includes("-staging.")) {
+        return new Response(null, { status: 404 });
+      }
+      const ready = Boolean(env.DB && env.SETTINGS_CACHE && env.HYPERDRIVE?.connectionString &&
+        env.HYPERDRIVE_DEDICATED?.connectionString && env.USER_STATE && env.ORDER_IMPORTS &&
+        env.EVENTS_QUEUE && env.SALES_REPORT);
+      return new Response(null, { status: ready ? 204 : 503, headers: { "cache-control": "no-store" } });
+    }
     const auth = createAuth(env);
 
     // Self-contained sign-in / consent pages for the OAuth flow.
@@ -399,9 +410,8 @@ export default {
             accessTokenClaims as { sub?: string; org_id?: unknown; email?: unknown },
           );
         } catch (err) {
-          const message = err instanceof Error ? err.message : String(err);
           const status = typeof err === "object" && err !== null && (err as { status?: number }).status === 403 ? 403 : 401;
-          return jsonError(message, status);
+          return jsonError(status === 403 ? "Company access denied." : "Unable to verify identity.", status);
         }
         // Run the MCP handler inside per-request context. No request data in module scope.
         return runWithDb({ d1: env.DB, env }, () =>
@@ -422,38 +432,39 @@ export default {
           );
         }
       } catch (err) {
-        console.error("[auth] signing-key check failed", err);
+        console.error("[auth] signing-key check failed");
       }
     }
 
     try {
       return await auth.handler(request);
     } catch (err) {
-      console.error("[auth] unhandled error", err);
-      const message = err instanceof Error ? err.message : "Unexpected authentication error";
-      return jsonError(message, 500);
+      console.error("[auth] unhandled error");
+      return jsonError("Unexpected authentication error", 500);
     }
   },
 
   async queue(batch: MessageBatch<ImportBatchMessage | EventEnvelope>, env: Env): Promise<void> {
+    const prefix = "learn-mcp-step-19" + (env.APP_MODE === "staging" ? "-staging" : env.APP_MODE === "dev" ? "-dev" : "");
     for (const message of batch.messages) {
       try {
-        if (batch.queue === "learn-mcp-step-19-order-imports-dlq") {
+        if (batch.queue === `${prefix}-order-imports-dlq`) {
           await markImportRowsFailedFromDlq(env, message.body as ImportBatchMessage, "Import batch moved to dead-letter queue after repeated failures.");
           message.ack();
           continue;
         }
-        if (batch.queue === "learn-mcp-step-19-events-dlq") {
+        if (batch.queue === `${prefix}-events-dlq`) {
           console.error("[events-dlq] event delivery failed permanently", (message.body as EventEnvelope)?.eventId);
           message.ack();
           continue;
         }
-        if (batch.queue === "learn-mcp-step-19-events") {
+        if (batch.queue === `${prefix}-events`) {
           const result = await deliverOutboxEvent(env, message.body as EventEnvelope);
           message.ack();
           logEvent("queue.event", { queue: batch.queue, eventId: (message.body as EventEnvelope).eventId, orgId: (message.body as EventEnvelope).orgId, userId: (message.body as EventEnvelope).userId, requestId: (message.body as EventEnvelope).requestId, delivered: result.delivered, skipped: result.skipped, result: "ok" });
           continue;
         }
+        if (batch.queue !== `${prefix}-order-imports`) throw new Error("Unknown queue");
         const result = await processImportBatch(env, message.body as ImportBatchMessage);
         message.ack();
         logEvent("queue.import", { queue: batch.queue, importId: (message.body as ImportBatchMessage).importId, orgId: (message.body as ImportBatchMessage).envelope.orgId, userId: (message.body as ImportBatchMessage).envelope.userId, requestId: (message.body as ImportBatchMessage).envelope.requestId, ok: result.ok, failed: result.failed, result: "ok" });

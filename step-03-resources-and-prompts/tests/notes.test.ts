@@ -290,3 +290,11 @@ describe("resources and prompts", () => {
     expect(withText).not.toBe(withoutText);
   });
 });
+
+it("rejects fractional and unbounded list pages at the MCP boundary", async () => {
+  for (const limit of [0, 1.5, 10000]) {
+    const reply = await callTool("list_notes", { limit });
+    expect(reply.result?.isError).toBe(true);
+    expect(reply.result?.structuredContent).toBeUndefined();
+  }
+});

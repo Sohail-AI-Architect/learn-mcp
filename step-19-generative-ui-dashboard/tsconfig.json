@@ -15,6 +15,7 @@
     "src/**/*.ts",
     "tests/**/*.ts",
     "tests-db/**/*.ts",
+    "test/tenancy/**/*.ts",
     "db/**/*.ts",
     "scripts/**/*.ts",
     "evals/**/*.ts",

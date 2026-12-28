@@ -181,14 +181,12 @@ async function hmacSha256Hex(secret: string, payload: string): Promise<string> {
 
 export async function verifyStripeSignature(rawBody: string, header: string | null, secret: string): Promise<boolean> {
   if (!header || !secret) return false;
-  const parts = Object.fromEntries(header.split(",").map((p) => {
-    const i = p.indexOf("=");
-    return [p.slice(0, i).trim(), p.slice(i + 1).trim()];
-  }));
-  const t = parts["t"]; const v1 = parts["v1"];
-  if (!t || !v1) return false;
+  const fields = header.split(",").map((field) => field.trim());
+  const times = fields.filter((field) => field.startsWith("t="));
+  const t = times[0]?.slice(2);
+  if (times.length !== 1 || !t || !/^\d+$/.test(t) || Math.abs(Date.now() / 1000 - Number(t)) > 300) return false;
   const expected = await hmacSha256Hex(secret, `${t}.${rawBody}`);
-  return timingSafeEqual(expected, v1);
+  return fields.some((field) => field.startsWith("v1=") && timingSafeEqual(expected, field.slice(3)));
 }
 
 export type CreateCheckoutArgs = {

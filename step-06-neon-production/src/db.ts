@@ -21,6 +21,8 @@ export function createPgClient(
   const config: ClientConfig = {
     connectionString,
     // Shows up in Neon's session list, so a stray connection is easy to trace.
+    connectionTimeoutMillis: 10000,
+    query_timeout: 30000,
     application_name: "learn-mcp-step-06",
     // Neon requires TLS; the connection string's sslmode is honoured by pg.
   };
@@ -31,7 +33,7 @@ export function createPgClient(
 
 function logClientError(error: Error): void {
   const code = (error as Error & { code?: string }).code;
-  console.error(`[db] client error${code ? ` (${code})` : ""}: ${error.message}`);
+  console.error(`[db] client error${code ? ` (${code})` : ""}`);
 }
 
 /**

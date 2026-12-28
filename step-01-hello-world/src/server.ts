@@ -13,7 +13,7 @@ export function createServer(): McpServer {
       description:
         "Return a friendly greeting for the given name. Use this when the user asks to say hello to someone.",
       inputSchema: z.object({
-        name: z.string().min(1).max(80).describe("The name of the person to greet."),
+        name: z.string().trim().min(1).max(80).describe("The name of the person to greet."),
       }),
       annotations: { readOnlyHint: true },
     },
