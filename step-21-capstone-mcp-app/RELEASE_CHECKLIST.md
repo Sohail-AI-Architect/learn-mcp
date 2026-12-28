@@ -9,10 +9,13 @@
 - [ ] Version/changelog note prepared (what changed, risk, rollback plan).
 
 ## Staging
+
+- [ ] Confirm all [staging prerequisites](../STAGING.md) and verify physical database isolation.
+- [ ] Run the opt-in CI smoke job against the chosen staging Worker on the merged revision.
 - [ ] Deploy staging: `npm run deploy:staging` (or CI prebuilt deploy).
 - [ ] Run smoke test: `npm run smoke:staging`.
 - [ ] Run cross-client manual test plan against staging for changed areas.
-- [ ] Run evals against staging (`ANTHROPIC_API_KEY=... MCP_URL=... npm run evals`); block release if pass rate drops.
+- [ ] Run evals against staging (export staging-only `MCP_EVAL_TOKEN`, `MCP_URL` and a private `ANTHROPIC_API_KEY`, then run `npm run evals`); block release if pass rate drops.
 - [ ] Check `cf observability tail learn-mcp-step-21-staging` for errors during smoke.
 
 ## Production release

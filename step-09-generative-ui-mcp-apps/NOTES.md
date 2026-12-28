@@ -26,6 +26,6 @@ https://learn-mcp-step-09.raziasohail1987.workers.dev/mcp
 - Tenant identity comes only from the verified session/token (`resolveTenant`); widgets never send org/user ids and never call `/mcp` directly. Enterprise (Bob) results stayed in Enterprise scope on ChatGPT; Acme (Alice) in Claude.
 
 ## Reflection
-- I learned that MCP Apps widgets stay portable when the server returns structured data + a text fallback and the widget uses only the standard host bridge.
-- The hardest part was keeping the widget bundle self-contained and making the OAuth/connect flow finish cleanly in the browser pane; I fixed it by bundling with esbuild and redoing the stuck ChatGPT connect as Bob.
-- Next I will add a small widget-side smoke check and tighten the form UX (prefilled defaults/validation hints) before Step 10.
+- What I learned: I learned that MCP Apps widgets stay portable when the server returns structured data + a text fallback and the widget uses only the standard host bridge.
+- What was hard and how I got past it: The hardest part was keeping the widget bundle self-contained and making the OAuth/connect flow finish cleanly in the browser pane; I fixed it by bundling with esbuild and redoing the stuck ChatGPT connect as Bob.
+- What I will learn next on my own: Next I will add a small widget-side smoke check and tighten the form UX (prefilled defaults/validation hints) before Step 10.

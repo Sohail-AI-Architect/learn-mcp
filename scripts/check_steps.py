@@ -24,8 +24,18 @@ for n in range(22):
     paths = {p[len(root)+1:] for p in files if p.startswith(root + "/")}
     print(root, len(paths), "files in", len({Path(p).parent for p in paths}), "directories")
     require(root in workflow, f"{root} missing CI entry")
-    required = ["README.md", "NOTES.md"]
+    required = ["README.md", "NOTES.md", "verification/README.md"]
+    if n in (17, 18, 21):
+        required += ["VERIFICATION.md", "verification/oracle.md"]
+    if n in (2, 3):
+        required += ["examples/bad-list-notes.ts", "examples/tool-design-comparison.md"]
     if n:
+        for template in (".env.example", ".dev.vars.example"):
+            required.append(template)
+            if template in paths:
+                for line in Path(root, template).read_text().splitlines():
+                    if re.match(r"^[A-Z0-9_]*(SECRET|PASSWORD|TOKEN|KEY|DATABASE_URL)[A-Z0-9_]*=.+", line):
+                        errors.append(f"{root}/{template} expected empty credential value")
         required += ["package.json", "package-lock.json", "tsconfig.json", ".dev.vars.example",
                      "src/index.ts", "src/server.ts", "wrangler.jsonc" if n < 3 else "cloudflare.config.ts"]
         require(any(p.startswith("tests/") and p.endswith(".test.ts") for p in paths), f"{root} missing tests")
@@ -48,6 +58,10 @@ for n in range(22):
     for p in required:
         require(p in paths and Path(root, p).read_bytes().strip(), f"{root}/{p} missing or empty")
     for p in paths:
+        if p.endswith(".md") and (p.startswith("verification/") or p == "VERIFICATION.md"):
+            for target in re.findall(r"\]\(([^)]+)\)", Path(root, p).read_text()):
+                if not target.startswith(("https://", "#")):
+                    require((Path(root, p).parent / target.split("#")[0]).exists(), f"{root}/{p} broken link")
         if p.endswith((".ts", ".tsx", ".mjs", ".sql", ".py")) and not p.endswith(".d.ts"):
             code = Path(root, p).read_text()
             require(code.strip() and not re.search(r"\b(?:TODO|FIXME)\b|(?:it|test|describe)\.(?:skip|only|todo)\(", code),
@@ -55,3 +69,4 @@ for n in range(22):
 
 if errors:
     sys.exit("\n".join(errors))
+

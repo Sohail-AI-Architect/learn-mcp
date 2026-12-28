@@ -1,24 +1,17 @@
-BETTER_AUTH_SECRET=replace-with-a-long-random-secret
+# Private development settings only. CI does not need this file.
+BETTER_AUTH_SECRET=
 BETTER_AUTH_URL=http://localhost:8787
-CONFIRMATION_SECRET=replace-with-a-long-random-secret
-
-# Shared Neon database (Hyperdrive binding in cloudflare.config.ts)
-DATABASE_URL_ADMIN=postgresql://neondb_owner:replace-me@ep-example-pooler.region.aws.neon.tech/neondb?sslmode=require&channel_binding=require
-TEST_DATABASE_URL=postgresql://neondb_owner:replace-me@ep-example-pooler.region.aws.neon.tech/neondb?sslmode=require&channel_binding=require
-PROD_DATABASE_URL_ADMIN=postgresql://neondb_owner:replace-me@ep-example-pooler.region.aws.neon.tech/neondb?sslmode=require&channel_binding=require
-
-DATABASE_URL=postgresql://learn_mcp_connector:replace-me@ep-example-pooler.region.aws.neon.tech/neondb?sslmode=require&channel_binding=require
-TEST_DATABASE_URL_CONNECTOR=postgresql://learn_mcp_connector:replace-me@ep-example-pooler.region.aws.neon.tech/neondb?sslmode=require&channel_binding=require
-PROD_DATABASE_URL=postgresql://learn_mcp_connector:replace-me@ep-example-pooler.region.aws.neon.tech/neondb?sslmode=require&channel_binding=require
-
-# Dedicated Neon database (enterprise tenant)
-DATABASE_URL_ADMIN_DEDICATED=postgresql://neondb_owner:replace-me@ep-example-pooler.region.aws.neon.tech/stockroom_enterprise?sslmode=require&channel_binding=require
-TEST_DATABASE_URL_DEDICATED=postgresql://neondb_owner:replace-me@ep-example-pooler.region.aws.neon.tech/stockroom_enterprise?sslmode=require&channel_binding=require
-PROD_DATABASE_URL_ADMIN_DEDICATED=postgresql://neondb_owner:replace-me@ep-example-pooler.region.aws.neon.tech/stockroom_enterprise?sslmode=require&channel_binding=require
-DATABASE_URL_DEDICATED=postgresql://learn_mcp_connector:replace-me@ep-example-pooler.region.aws.neon.tech/stockroom_enterprise?sslmode=require&channel_binding=require
-TEST_DATABASE_URL_CONNECTOR_DEDICATED=postgresql://learn_mcp_connector:replace-me@ep-example-pooler.region.aws.neon.tech/stockroom_enterprise?sslmode=require&channel_binding=require
-PROD_DATABASE_URL_DEDICATED=postgresql://learn_mcp_connector:replace-me@ep-example-pooler.region.aws.neon.tech/stockroom_enterprise?sslmode=require&channel_binding=require
-
-CONNECTOR_DB_PASSWORD=replace-me
-WORKERS_AI_ACCOUNT_ID=replace-me
+CONFIRMATION_SECRET=
+DATABASE_URL_ADMIN=
+TEST_DATABASE_URL=
+DATABASE_URL=
+TEST_DATABASE_URL_CONNECTOR=
+DATABASE_URL_ADMIN_DEDICATED=
+TEST_DATABASE_URL_DEDICATED=
+DATABASE_URL_DEDICATED=
+TEST_DATABASE_URL_CONNECTOR_DEDICATED=
+CONNECTOR_DB_PASSWORD=
+WORKERS_AI_ACCOUNT_ID=
 EMBEDDING_MODE=test
+WORKERS_AI_API_TOKEN=
+SEARCH_ABSTAIN_DISTANCE=0.60

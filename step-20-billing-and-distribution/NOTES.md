@@ -15,6 +15,6 @@ https://learn-mcp-step-20.raziasohail1987.workers.dev/mcp
 - Browser pane (1-connector rule): removed Step 19 connector from Claude and ChatGPT before adding Step 20. ChatGPT connected to Step 20 and called `get_my_plan` (free plan, 0/50) and `upgrade_plan` (confirm=false, URL-mode checkout confirmation, no card details in chat); after a simulated test-mode webhook plan update in DB, `get_my_plan` showed Pro active (500/month). Claude connected to Step 20 (connector Active) showing `get_my_plan`/`upgrade_plan` tools. Screenshots: `claude.png`, `chatgpt.png`.
 
 ### Reflection
-- I learned that billing must be enforced by the server, not the model or UI: plan checks, usage counting, and webhook-driven state changes keep money and limits trustworthy.
-- The hard part was keeping Stripe webhook updates safe (signature verification, trusted session-to-org mapping, idempotency, stale-event ordering) while staying inside tenant RLS; I solved it with a narrow lookup function plus normal tenant-scoped transactions.
-- Next I will learn Step 21 capstone by packaging a complete, client-ready MCP app with the right product boundaries, docs, and evidence.
+- What I learned: I learned that billing must be enforced by the server, not the model or UI: plan checks, usage counting, and webhook-driven state changes keep money and limits trustworthy.
+- What was hard and how I got past it: The hard part was keeping Stripe webhook updates safe (signature verification, trusted session-to-org mapping, idempotency, stale-event ordering) while staying inside tenant RLS; I solved it with a narrow lookup function plus normal tenant-scoped transactions.
+- What I will learn next on my own: Next I will learn Step 21 capstone by packaging a complete, client-ready MCP app with the right product boundaries, docs, and evidence.

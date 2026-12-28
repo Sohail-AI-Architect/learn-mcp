@@ -79,6 +79,6 @@ I read “Sell the work, not the software” (and the next three pages). I would
 
 
 ### Reflection
-- I learned that a capstone is mainly product judgment: a small, secure, tenant-isolated core plus a few justified extras beats adding every technology.
-- The hard part was adapting a mature sales codebase into an inventory product without breaking auth/tenancy/billing/tests; I solved it by adding isolated inventory schema/tools/widgets and keeping the proven infrastructure.
-- Next I will learn to run a live client demo and tighten the evals around real stockroom prompts and edge cases.
+- What I learned: I learned that a capstone is mainly product judgment: a small, secure, tenant-isolated core plus a few justified extras beats adding every technology.
+- What was hard and how I got past it: The hard part was adapting a mature sales codebase into an inventory product without breaking auth/tenancy/billing/tests; I solved it by adding isolated inventory schema/tools/widgets and keeping the proven infrastructure.
+- What I will learn next on my own: Next I will learn to run a live client demo and tighten the evals around real stockroom prompts and edge cases.

@@ -46,10 +46,14 @@ jobs:
       - run: python3 scripts/check_steps.py
       - uses: actions/setup-node@v6
         with:
-          node-version: "22"
+          node-version: "24"
       - run: node --test scripts/staging-smoke.test.mjs
       - name: Readiness self-tests
         run: |
+          node --version
+          git --version
+          npm --version
+          npm exec --yes --package=cf@1.1.0 -- cf --version
           python3 skills/work-checker/scripts/check.py selftest
           python3 skills/practice-questions/scripts/practice.py selftest
 

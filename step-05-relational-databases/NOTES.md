@@ -378,6 +378,6 @@ business-question answers): [claude.png](./claude.png) and [chatgpt.png](./chatg
 
 ## Reflection (three lines)
 
-- I learned how to split a messy sales spreadsheet into 3NF tables and answer business questions with fixed, read-only SQL tools scoped to one company.
-- The hard part was keeping org_id in every key and debugging the flat-vs-normalized comparison; I got past it by running the real Neon tests and checking the anomaly numbers.
-- Next I will learn how to make these data tools production-safe with Hyperdrive, writes, and row-level security.
+- What I learned: I learned how to split a messy sales spreadsheet into 3NF tables and answer business questions with fixed, read-only SQL tools scoped to one company.
+- What was hard and how I got past it: The hard part was keeping org_id in every key and debugging the flat-vs-normalized comparison; I got past it by running the real Neon tests and checking the anomaly numbers.
+- What I will learn next on my own: Next I will learn how to make these data tools production-safe with Hyperdrive, writes, and row-level security.

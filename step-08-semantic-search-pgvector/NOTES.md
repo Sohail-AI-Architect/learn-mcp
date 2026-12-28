@@ -14,6 +14,6 @@ https://learn-mcp-step-08.raziasohail1987.workers.dev/mcp
 - Browser proof: Claude connector `learn-mcp-step-08` connected in built-in browser pane and screenshot saved as `claude.png` (Alice/Acme session: search_sales_policy cited policy + abstention + find_products). Old step-07 connector removed from Claude before adding step-08. ChatGPT step-07 connector removed; step-08 plugin created in ChatGPT settings but ChatGPT connect UI got stuck in the built-in pane during OAuth/connect (flaky dialog state); `chatgpt.png` not captured from live ChatGPT chat in this run. Live MCP endpoint/auth/metadata verified; evidence recorded honestly.
 
 ## Reflection
-- I learned that semantic search becomes safe and useful when retrieval, tenant RLS, and citation rules are treated as one system instead of separate features.
-- The hardest part was keeping the deterministic test embedder/eval stable while still proving tenant isolation and cited abstention behavior across real Neon branches.
-- Next I will learn to automate browser-based connector proof more reliably and add production-grade observability around retrieval quality and embedding cost.
+- What I learned: I learned that semantic search becomes safe and useful when retrieval, tenant RLS, and citation rules are treated as one system instead of separate features.
+- What was hard and how I got past it: The hardest part was keeping the deterministic test embedder/eval stable while still proving tenant isolation and cited abstention behavior across real Neon branches.
+- What I will learn next on my own: Next I will learn to automate browser-based connector proof more reliably and add production-grade observability around retrieval quality and embedding cost.

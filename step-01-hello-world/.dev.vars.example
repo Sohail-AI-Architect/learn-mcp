@@ -1,2 +1,2 @@
-# Copy to .dev.vars for local values. Step 01 needs no secrets yet.
-# Example for later steps: SOME_API_KEY=replace-me
+# Private development settings only. CI does not need this file.
+# This Worker needs no secrets.

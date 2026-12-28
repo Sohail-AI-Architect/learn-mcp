@@ -1,0 +1,28 @@
+# Step 01 verification
+
+Check concurrent greetings, invalid names and the unknown-tool error through /mcp.
+
+[Bootcamp instructions](../README.md) · [Implementation notes](../NOTES.md)
+
+## Reproduce the checks
+
+Use Node 24 locally. CI also verifies Node 22. Start in the repository root. These checks require no cloud credentials.
+
+```sh
+cd step-01-hello-world
+npm ci
+npm audit --omit=dev
+npm run build:widgets --if-present
+npm run typecheck
+./node_modules/.bin/tsc --strict --noEmit --noUnusedLocals --noUnusedParameters
+./node_modules/.bin/vitest run
+./node_modules/.bin/wrangler deploy --dry-run
+```
+
+## Local development
+
+Use [the Worker configuration](../wrangler.jsonc) and run `npm run dev` for local development. No secrets are required. Use the local runtime for test data.
+
+## Manual verification
+
+Check concurrent greetings, invalid names and the unknown-tool error through /mcp. Record the Git SHA, client, expected result and observed result. Redact identifiers and tokens before saving evidence.

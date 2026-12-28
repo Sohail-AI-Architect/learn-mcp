@@ -24,6 +24,6 @@ https://learn-mcp-step-10.raziasohail1987.workers.dev/mcp
 - Screenshots: `claude.png` and `chatgpt.png` saved in `step-10-skills-over-mcp/`.
 
 ## Reflection
-- I learned that Skills over MCP lets the server package reusable multi-tool procedures (monthly review) separately from per-tool schemas, while tenant-specific data (company playbook) can still be delivered safely as quoted data with private cache scope and digest-based change signals.
-- The hardest part was the browser-pane Claude OAuth callback/connect flake ("Couldn't finish connecting") and diagnosing a pre-existing stray demo probe row that broke one DB assertion; I fixed the data issue, confirmed the server/OAuth endpoints/tests were green, and documented the client behavior honestly.
-- Next I will debug the Claude connector post-callback handshake against live logs and capture a full in-chat Alice/Bob skill-trigger transcript once the connector completes.
+- What I learned: I learned that Skills over MCP lets the server package reusable multi-tool procedures (monthly review) separately from per-tool schemas, while tenant-specific data (company playbook) can still be delivered safely as quoted data with private cache scope and digest-based change signals.
+- What was hard and how I got past it: The hardest part was the browser-pane Claude OAuth callback/connect flake ("Couldn't finish connecting") and diagnosing a pre-existing stray demo probe row that broke one DB assertion; I fixed the data issue, confirmed the server/OAuth endpoints/tests were green, and documented the client behavior honestly.
+- What I will learn next on my own: Next I will debug the Claude connector post-callback handshake against live logs and capture a full in-chat Alice/Bob skill-trigger transcript once the connector completes.

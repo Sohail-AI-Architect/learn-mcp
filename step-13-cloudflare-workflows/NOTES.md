@@ -16,6 +16,6 @@ https://learn-mcp-step-13.raziasohail1987.workers.dev/mcp
 - Browser pane (1-connector rule): removed Step 12 connector, added Step 13 connector on Claude (`plugins/yours`, connector visible; connect flake) and on ChatGPT (Step 12 uninstalled, Step 13 added in settings). Screenshots: `claude.png`, `chatgpt.png`.
 
 ### Reflection
-- I learned that durable Workflows save each named step's result, so a retry/resume skips finished steps and waits (like approval) can pause without holding a request open.
-- The hard part was keeping authority checks correct at publish time and making steps idempotent; I fixed it by re-checking membership/role from D1 before publishing and by writing deterministic, upserted DB updates keyed by report/run ID.
-- Next I will learn Step 14 MCP Tasks on top of durable work and prove task status/result handling end to end.
+- What I learned: I learned that durable Workflows save each named step's result, so a retry/resume skips finished steps and waits (like approval) can pause without holding a request open.
+- What was hard and how I got past it: The hard part was keeping authority checks correct at publish time and making steps idempotent; I fixed it by re-checking membership/role from D1 before publishing and by writing deterministic, upserted DB updates keyed by report/run ID.
+- What I will learn next on my own: Next I will learn Step 14 MCP Tasks on top of durable work and prove task status/result handling end to end.

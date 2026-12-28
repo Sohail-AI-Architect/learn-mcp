@@ -69,7 +69,7 @@ SECRET_PATTERNS = [
     ("aws-access-key-id", re.compile(r"\bAKIA[0-9A-Z]{16}\b")),
     ("google-api-key", re.compile(r"\bAIza[0-9A-Za-z_-]{35}\b")),
     ("slack-token", re.compile(r"\bxox[baprs]-[A-Za-z0-9-]{10,}")),
-    ("stripe-live-key", re.compile(r"\b(?:sk|rk)_live_[A-Za-z0-9]{16,}")),
+    ("stripe-key", re.compile(r"\b(?:sk|rk)_(?:live|test)_[A-Za-z0-9]{16,}")),
     ("stripe-webhook-secret", re.compile(r"\bwhsec_[A-Za-z0-9]{16,}")),
     (
         "private-key",
@@ -259,7 +259,7 @@ def main() -> int:
     for path, data in blobs.items():
         name = path.rsplit("/", 1)[-1]
 
-        if name in (".env", ".dev.vars") or (
+        if name in (".env", ".dev.vars", ".envrc") or name.endswith((".vars.tmp", ".pem", ".key", ".p12")) or (
             name.startswith(".env.") and name != ".env.example"
         ) or (name.startswith(".dev.vars.") and name != ".dev.vars.example"):
             errors.append(f"tracked secret env file: {path}")

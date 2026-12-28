@@ -14,6 +14,6 @@ https://learn-mcp-step-19.raziasohail1987.workers.dev/mcp
 - Browser pane (1-connector rule): removed Step 18 connector from Claude and ChatGPT before adding Step 19. ChatGPT connected to Step 19 and displayed two different intent-driven dashboards (customers, then cities). Claude connector was registered to the Step 19 MCP URL in the plugins UI (OAuth connect flow in-pane was flaky). Screenshots: `claude.png`, `chatgpt.png`.
 
 ### Reflection
-- I learned that generative UI works best when the server chooses a small, honest block plan from intent and real data, while the widget stays a reusable renderer instead of a hard-coded screen.
-- The hard part was keeping the dashboard interactive (drill-down/filter/refresh/create-order) without breaking tenant boundaries or private cache rules; I solved it by building dashboards through tenant-pinned DB helpers and returning `cacheScope: "private"`.
-- Next I will learn Step 20 billing and distribution so the same safe MCP product can be packaged with plans, limits, and a listing-ready surface.
+- What I learned: I learned that generative UI works best when the server chooses a small, honest block plan from intent and real data, while the widget stays a reusable renderer instead of a hard-coded screen.
+- What was hard and how I got past it: The hard part was keeping the dashboard interactive (drill-down/filter/refresh/create-order) without breaking tenant boundaries or private cache rules; I solved it by building dashboards through tenant-pinned DB helpers and returning `cacheScope: "private"`.
+- What I will learn next on my own: Next I will learn Step 20 billing and distribution so the same safe MCP product can be packaged with plans, limits, and a listing-ready surface.

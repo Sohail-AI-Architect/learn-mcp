@@ -11,11 +11,9 @@ This fork implements the CCDV-F Bootcamp Part I in self-contained per-step folde
 
 ## Tests and CI
 
-- `.github/workflows/ci.yml` has two jobs:
-  - `Repository hygiene`: runs `python scripts/ci_hygiene.py` (required files, secret scan, UTF-8 without BOM, LF endings, step configs and SQL migration sequencing).
-  - `step-01-hello-world` ... `step-21-capstone-mcp-app` (matrix, `fail-fast: false`, Node 22): `npm ci`, `npm run build:widgets --if-present`, `npm run typecheck`, `npx vitest run`.
-- Unit tests must pass with no `.dev.vars`, no Cloudflare login and no live database. For steps whose `npm test` also runs `.dev.vars` tenancy or retrieval-eval commands (steps 07–20), CI runs `npx vitest run` directly instead of `npm test`; step 21 also exposes `test:unit`.
-- Live suites (`test:db`, `test:tenancy`, `eval:retrieval`, `evals`, smoke tests, deploys) need external credentials and are not run in CI. Do not add secrets to CI to make a step pass.
+- CI checks the seven readiness records, both self-tests, hygiene and every tracked step lockfile. Each Worker has its own strict TypeScript, bundle and Vitest job.
+- Steps 05–21 use disposable Docker PostgreSQL for migration and integration tests. From step 07 this includes a dedicated database. From step 08 retrieval uses deterministic embeddings. No external database credentials are required.
+- [Staging](STAGING.md) is an opt-in manual check on main. Never use production credentials for it.
 - Run commands from inside the step folder (`cd step-NN-...`), not the repo root. Each step pins its own lockfile and dependencies.
 
 ## Config and migrations

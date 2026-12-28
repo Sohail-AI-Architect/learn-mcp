@@ -71,69 +71,46 @@ Per-step implementation notes live in `step-NN-*/NOTES.md`; screenshots for Clau
 
 ## Step 00–21 verification matrix
 
-"CI" means the root GitHub Actions matrix runs that step's install, widget build (where present), typecheck and unit tests with **no external account, login or secrets**. The external services listed are for live development and deployment, not for CI.
+Open a step number for its setup, environment and verification commands. CI checks the readiness records, lockfiles and Worker builds. The live [staging probe](STAGING.md) requires an isolated deployment.
 
 | Step | Name | Implemented | CI Typecheck/Tests | External Deps |
 | --- | --- | --- | --- | --- |
-| 00 | Readiness Check | Yes (docs/checklist only) | N/A (no project) | None |
-| 01 | Hello World | Yes | Yes — typecheck + Vitest | None in CI (local Miniflare); Cloudflare Workers for deploy |
-| 02 | Tool Design | Yes | Yes — typecheck + Vitest | None in CI; Cloudflare Workers + KV for deploy |
-| 03 | Resources and Prompts | Yes | Yes — typecheck + Vitest | None in CI; Cloudflare Workers + KV for deploy |
-| 04 | Authentication (Better Auth + D1) | Yes | Yes — typecheck + Vitest | Cloudflare Workers + D1 + KV; Better Auth secret |
-| 05 | Relational Databases (Neon) | Yes | Yes — typecheck + Vitest | Cloudflare Workers + D1 + KV; Neon Postgres; Better Auth secret |
-| 06 | Neon Production (Hyperdrive + RLS) | Yes | Yes — typecheck + Vitest | Cloudflare Workers + D1 + KV + Hyperdrive; Neon Postgres; Better Auth secret |
-| 07 | Multi-Tenancy | Yes | Yes — typecheck + Vitest | Cloudflare Workers + D1 + KV + 2 Hyperdrive configs; shared + dedicated Neon Postgres; Better Auth secret |
-| 08 | Semantic Search (pgvector) | Yes | Yes — typecheck + Vitest | Same as 07 + Workers AI (`AI` binding) + pgvector on Neon; tests use deterministic `EMBEDDING_MODE=test` |
-| 09 | Generative UI (MCP Apps) | Yes | Yes — widgets + typecheck + Vitest | Same as 08 + React widgets built into `ui://` resources |
-| 10 | Skills over MCP | Yes | Yes — widgets + typecheck + Vitest | Same as 09 (no new binding) |
-| 11 | Durable Objects | Yes | Yes — widgets + typecheck + Vitest | Same as 09 + Durable Objects (`USER_STATE`) |
-| 12 | Queues | Yes | Yes — widgets + typecheck + Vitest | Same as 11 + Queues (`ORDER_IMPORTS` + DLQ) |
-| 13 | Cloudflare Workflows | Yes | Yes — widgets + typecheck + Vitest | Same as 12 + Workflows (`SALES_REPORT`) |
-| 14 | Tasks | Yes | Yes — widgets + typecheck + Vitest | Same as 13 (Tasks backed by the Workflow) |
-| 15 | Events | Yes | Yes — widgets + typecheck + Vitest | Same as 13 + Events queue (`EVENTS_QUEUE` + DLQ) |
-| 16 | Security Hardening | Yes | Yes — widgets + typecheck + Vitest | Same as 15 + `CONFIRMATION_SECRET`; security hardening |
-| 17 | Testing & Observability | Yes | Yes — widgets + typecheck + Vitest | Same as 16 + logs/traces/evals; optional Anthropic API key for `npm run evals` |
-| 18 | Deploy & Test | Yes | Yes — widgets + typecheck + Vitest | Same as 17 + staging/production deploy modes |
-| 19 | Generative UI Dashboard | Yes | Yes — widgets + typecheck + Vitest | Same as 18 + dashboard widget |
-| 20 | Billing & Distribution (Stripe) | Yes | Yes — widgets + typecheck + Vitest | Same as 19 + BillingUsage Durable Object + Stripe test mode secrets |
-| 21 | Capstone (Stockroom Inventory) | Yes | Yes — widgets + typecheck + Vitest | Same as 20 + inventory schema and app features |
+| [00](step-00-readiness-check/verification/README.md) | Readiness Check | Yes (docs/checklist only) | Seven checks and two self-tests | None |
+| [01](step-01-hello-world/verification/README.md) | Hello World | Yes | Yes — typecheck + Vitest | None in CI (local Miniflare); Cloudflare Workers for deploy |
+| [02](step-02-tool-design/verification/README.md) | Tool Design | Yes | Yes — typecheck + Vitest | None in CI; Cloudflare Workers + KV for deploy |
+| [03](step-03-resources-and-prompts/verification/README.md) | Resources and Prompts | Yes | Yes — typecheck + Vitest | None in CI; Cloudflare Workers + KV for deploy |
+| [04](step-04-auth/verification/README.md) | Authentication (Better Auth + D1) | Yes | Yes — typecheck + Vitest | Cloudflare Workers + D1 + KV; Better Auth secret |
+| [05](step-05-relational-databases/verification/README.md) | Relational Databases (Neon) | Yes | Yes — typecheck + Vitest | Cloudflare Workers + D1 + KV; Neon Postgres; Better Auth secret |
+| [06](step-06-neon-production/verification/README.md) | Neon Production (Hyperdrive + RLS) | Yes | Yes — typecheck + Vitest | Cloudflare Workers + D1 + KV + Hyperdrive; Neon Postgres; Better Auth secret |
+| [07](step-07-multi-tenancy/verification/README.md) | Multi-Tenancy | Yes | Yes — typecheck + Vitest | Cloudflare Workers + D1 + KV + 2 Hyperdrive configs; shared + dedicated Neon Postgres; Better Auth secret |
+| [08](step-08-semantic-search-pgvector/verification/README.md) | Semantic Search (pgvector) | Yes | Yes — typecheck + Vitest | Same as 07 + Workers AI (`AI` binding) + pgvector on Neon; tests use deterministic `EMBEDDING_MODE=test` |
+| [09](step-09-generative-ui-mcp-apps/verification/README.md) | Generative UI (MCP Apps) | Yes | Yes — widgets + typecheck + Vitest | Same as 08 + React widgets built into `ui://` resources |
+| [10](step-10-skills-over-mcp/verification/README.md) | Skills over MCP | Yes | Yes — widgets + typecheck + Vitest | Same as 09 (no new binding) |
+| [11](step-11-durable-objects/verification/README.md) | Durable Objects | Yes | Yes — widgets + typecheck + Vitest | Same as 09 + Durable Objects (`USER_STATE`) |
+| [12](step-12-queues/verification/README.md) | Queues | Yes | Yes — widgets + typecheck + Vitest | Same as 11 + Queues (`ORDER_IMPORTS` + DLQ) |
+| [13](step-13-cloudflare-workflows/verification/README.md) | Cloudflare Workflows | Yes | Yes — widgets + typecheck + Vitest | Same as 12 + Workflows (`SALES_REPORT`) |
+| [14](step-14-tasks/verification/README.md) | Tasks | Yes | Yes — widgets + typecheck + Vitest | Same as 13 (Tasks backed by the Workflow) |
+| [15](step-15-events/verification/README.md) | Events | Yes | Yes — widgets + typecheck + Vitest | Same as 13 + Events queue (`EVENTS_QUEUE` + DLQ) |
+| [16](step-16-security-hardening/verification/README.md) | Security Hardening | Yes | Yes — widgets + typecheck + Vitest | Same as 15 + `CONFIRMATION_SECRET`; security hardening |
+| [17](step-17-testing-and-observability/verification/README.md) | Testing & Observability | Yes | Yes — widgets + typecheck + Vitest | Same as 16 + logs/traces/evals; optional Anthropic API key for `npm run evals` |
+| [18](step-18-deploy-and-test/verification/README.md) | Deploy & Test | Yes | Yes — widgets + typecheck + Vitest | Same as 17 + staging/production deploy modes |
+| [19](step-19-generative-ui-dashboard/verification/README.md) | Generative UI Dashboard | Yes | Yes — widgets + typecheck + Vitest | Same as 18 + dashboard widget |
+| [20](step-20-billing-and-distribution/verification/README.md) | Billing & Distribution (Stripe) | Yes | Yes — widgets + typecheck + Vitest | Same as 19 + BillingUsage Durable Object + Stripe test mode secrets |
+| [21](step-21-capstone-mcp-app/verification/README.md) | Capstone (Stockroom Inventory) | Yes | Yes — widgets + typecheck + Vitest | Same as 20 + inventory schema and app features |
 
 ## External dependencies
 
-- **Runs entirely locally / in CI (no account, login or secrets):** steps 01–21's CI entry points: `npm ci`, widget builds (steps 09–21), `npm run typecheck` (`wrangler types` or `cf workers types` + `tsc`), and `npx vitest run` (Workers runtime via Miniflare, `remoteBindings: false` and `EMBEDDING_MODE=test` where relevant). Step 00 is documentation only; steps 22–24 are exam preparation and have no Worker project.
+- **CI** checks every tracked step lockfile, builds the Workers, runs unit tests, and verifies migrations, tenant boundaries and retrieval where present. No cloud login is needed.
 - **Cloudflare account (live development and deploy only):** Workers for every step 01–21; Workers KV (`NOTES`, steps 02–21); D1 (`DB`, auth, steps 04–21); Hyperdrive (`HYPERDRIVE` and `HYPERDRIVE_DEDICATED`, steps 06–21); Workers AI (`AI`, steps 08–21); Durable Objects (`USER_STATE`, steps 11–21; `BILLING_USAGE`, steps 20–21); Queues (`ORDER_IMPORTS` + DLQ, steps 12–21; `EVENTS_QUEUE` + DLQ, steps 15–21); Workflows (`SALES_REPORT`, steps 13–21). No step uses an R2 binding.
 - **Neon Postgres:** business database migrations in `step-NN/db/migrations/` from step 05; pgvector search from step 08; a second dedicated Neon database for enterprise tenants from step 07. Steps 06–21 reach Neon only through Hyperdrive; step 05 uses `DATABASE_URL` directly.
 - **Secrets (never committed):** `BETTER_AUTH_SECRET` (steps 04–21), `CONFIRMATION_SECRET` (steps 16–21), and Stripe test-mode `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_PRO`, `STRIPE_PRICE_TEAM` (steps 20–21). Database admin/connector URLs and `CONNECTOR_DB_PASSWORD` are needed only by migration, seed and live-database scripts (documented in each step's `.dev.vars.example` / `.env.example`).
-- **Live-only suites, not run in CI:** `npm run test:db` (Neon), `npm run test:tenancy` (live database + `.dev.vars`), `npm run eval:retrieval` (Workers AI embeddings), `npm run evals` (optional `ANTHROPIC_API_KEY`), smoke tests and deploys.
+- Model agreement, external clients, deployed resources and payment providers need separate test environments. CI exercises the database suites on local containers.
 
 ## Verification
 
-Verified locally during the repository cleanup:
+Use the [Actions results](https://github.com/Sohail-AI-Architect/learn-mcp/actions/workflows/ci.yml) for commit-specific pass counts.
 
-- `step-21-capstone-mcp-app`:
-  - `npm ci` — clean install, 0 vulnerabilities.
-  - `npm run build:widgets` — 9 widgets built.
-  - `npm run typecheck` — passed (`cf workers types`, `tsc`, widget tsconfig).
-  - `npx vitest run` — **9 test files, 47/47 tests passed**.
-  - `npm test` — unit tests run without requiring a local `.dev.vars`; tenancy and retrieval eval scripts are separate (`npm run test:tenancy`, `npm run eval:retrieval`).
-- `step-01-hello-world`:
-  - `npm ci` — clean install.
-  - `npm test` — **2/2 tests passed**.
-
-Root GitHub Actions CI (`.github/workflows/ci.yml`) runs:
-
-1. **Repository hygiene:** required files, no tracked `.env`/`.dev.vars`, UTF-8 without BOM, no NUL or `U+FFFD`, LF line endings, secret-pattern scan (with placeholders and lockfile integrity hashes allowlisted), intentional `wrangler.jsonc` for steps 01–02 vs `cloudflare.config.ts` for steps 03–21, and sequential SQL migration naming/sequence in every migration directory.
-2. **Steps 01–21 matrix (Node 22, `fail-fast: false`):** for each step, `npm ci`, `npm run build:widgets --if-present`, `npm run typecheck`, and `npx vitest run` (unit tests only; no `.dev.vars` or live databases). Every step reports its own result.
-
-Run the same checks locally (Node 22+, from the repository root):
-
-```bash
-python scripts/ci_hygiene.py
-for n in $(seq -w 1 21); do
-  step=$(ls -d "step-${n}-"*)
-  (cd "$step" && npm ci && npm run build:widgets --if-present && npm run typecheck && npx vitest run)
-done
-```
+From the repository root, run `python3 scripts/check_steps.py`, `python3 scripts/ci_hygiene.py` and `node --test scripts/staging-smoke.test.mjs`. Then follow each step link above. Steps 05–21 use Docker for dedicated integration tests. Steps 17–21 also check prompt expectations against the authenticated catalog and compare SQL results with independent sales fixtures.
 
 ## Upstream bootcamp and license
 

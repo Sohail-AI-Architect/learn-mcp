@@ -16,6 +16,6 @@ https://learn-mcp-step-14.raziasohail1987.workers.dev/mcp
 - Browser pane (1-connector rule): removed Step 13 connector from Claude and ChatGPT, added Step 14 connector on Claude (`plugins/yours`, step-14 visible) and attempted add on ChatGPT (Step 13 uninstalled). Screenshots: `claude.png`, `chatgpt.png`.
 
 ### Reflection
-- I learned that MCP Tasks are a standard face over durable work: the server returns a handle immediately while the real job runs in a Workflow with saved step state.
-- The hard part was making status/input_required/cancel/approval safe at run time; I fixed it by keeping tenant envelopes, tenant-scoped DB reads, and re-checking membership/role before confirmation publish/cancel actions.
-- Next I will learn Step 15 events and how to notify clients safely about changes without leaking cross-tenant data.
+- What I learned: I learned that MCP Tasks are a standard face over durable work: the server returns a handle immediately while the real job runs in a Workflow with saved step state.
+- What was hard and how I got past it: The hard part was making status/input_required/cancel/approval safe at run time; I fixed it by keeping tenant envelopes, tenant-scoped DB reads, and re-checking membership/role before confirmation publish/cancel actions.
+- What I will learn next on my own: Next I will learn Step 15 events and how to notify clients safely about changes without leaking cross-tenant data.

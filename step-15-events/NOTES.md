@@ -17,6 +17,6 @@ https://learn-mcp-step-15.raziasohail1987.workers.dev/mcp
 - Events client support (per MCP extensions client support matrix / Step 15 note): Claude no Events support yet; ChatGPT webhook-only. The server keeps `list_recent_events` fallback and the rest of the server works.
 
 ### Reflection
-- I learned that events must describe real committed changes, so the transactional outbox + queue keeps announcements consistent and non-blocking.
-- The hard part was making delivery safe across tenants and retries; I fixed it by scoping every event row by org_id, carrying the tenant envelope, checking membership at delivery time, and deduping by event ID.
-- Next I will learn Step 16 security hardening and prove the server resists the common MCP threats.
+- What I learned: I learned that events must describe real committed changes, so the transactional outbox + queue keeps announcements consistent and non-blocking.
+- What was hard and how I got past it: The hard part was making delivery safe across tenants and retries; I fixed it by scoping every event row by org_id, carrying the tenant envelope, checking membership at delivery time, and deduping by event ID.
+- What I will learn next on my own: Next I will learn Step 16 security hardening and prove the server resists the common MCP threats.

@@ -37,3 +37,10 @@ _html_*.txt
 *.bak
 *.orig
 
+# Private deployment values and local signing material
+*.vars.tmp
+*.pem
+*.key
+*.p12
+.envrc
+.wrangler-auth/
