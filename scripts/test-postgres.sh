@@ -23,3 +23,10 @@ if [[ -d test/tenancy ]]; then
   files+=(test/tenancy/*.test.ts)
 fi
 node --test --test-concurrency=1 "${files[@]}"
+
+if [[ -f evals/retrieval.json ]]; then
+  export EMBEDDING_MODE=test
+  unset DATABASE_URL_ADMIN DATABASE_URL_ADMIN_DEDICATED PROD_DATABASE_URL_ADMIN PROD_DATABASE_URL_ADMIN_DEDICATED WORKERS_AI_API_TOKEN
+  node scripts/embed.ts
+  node scripts/eval-retrieval.ts
+fi

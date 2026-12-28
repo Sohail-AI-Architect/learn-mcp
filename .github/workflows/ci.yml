@@ -11,6 +11,11 @@ on:
         description: Verify an isolated staging deployment
         type: boolean
         default: false
+      step:
+        description: Isolated staging Worker
+        type: choice
+        options: ["18", "19", "20", "21"]
+        default: "21"
 
 permissions:
   contents: read
@@ -20,11 +25,11 @@ jobs:
     name: Repository hygiene
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
 
@@ -35,10 +40,14 @@ jobs:
     name: step-00-readiness-check
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
       - run: python3 scripts/check_steps.py
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+      - run: node --test scripts/staging-smoke.test.mjs
 
   steps-matrix:
     name: ${{ matrix.step }}
@@ -73,11 +82,11 @@ jobs:
         # Every step is self-contained and runs its own scripts.
         working-directory: ${{ matrix.step }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           # Cloudflare CLI (cf 1.x) requires Node.js 22 or newer.
           node-version: "22"
@@ -100,6 +109,17 @@ jobs:
             ./node_modules/.bin/tsc -p tsconfig.widgets.json --strict --noEmit --noUnusedLocals --noUnusedParameters
           fi
 
+      - name: Validate Worker bundle without deploying
+        run: |
+          if test -f wrangler.jsonc; then
+            ./node_modules/.bin/wrangler deploy --dry-run --outdir "$RUNNER_TEMP/bundle"
+          else
+            ./node_modules/.bin/cf build --mode dev
+            if test -f RELEASE_CHECKLIST.md; then
+              node ../scripts/check-mode.mjs
+            fi
+          fi
+
       - name: Unit tests (no .dev.vars or live databases)
         if: ${{ !cancelled() }}
         run: ./node_modules/.bin/vitest run
@@ -118,10 +138,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: "22"
       - name: Audit every tracked step lockfile including nested projects
@@ -134,3 +154,27 @@ jobs:
             (cd "$(dirname "$lock")" && npm audit --omit=dev --audit-level=low --ignore-scripts) || failed=1
           done < "$RUNNER_TEMP/locks"
           exit "$failed"
+
+  staging-smoke:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.staging
+    needs: [readiness, hygiene, steps-matrix, advisories]
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    environment: staging
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+      - name: Verify staging bindings and two tenant fixtures
+        run: node scripts/staging-smoke.mjs
+        env:
+          STEP: ${{ inputs.step }}
+          TOKEN_A: ${{ secrets.MCP_STAGING_TOKEN_A }}
+          TOKEN_B: ${{ secrets.MCP_STAGING_TOKEN_B }}
+          CUSTOMER_A: ${{ vars.MCP_STAGING_CUSTOMER_A }}
+          CUSTOMER_B: ${{ vars.MCP_STAGING_CUSTOMER_B }}
