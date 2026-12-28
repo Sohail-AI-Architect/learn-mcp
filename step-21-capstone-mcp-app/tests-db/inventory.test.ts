@@ -53,3 +53,35 @@ test("inventory tenant isolation: cleanup", async () => {
     }
   });
 });
+
+test("stock, reorder threshold and purchase total agree with the fixture across tenants", async () => {
+  const { getInventoryDashboard, getPurchaseOrder, receiveStock, createPurchaseOrder } = await import("../src/inventory.ts");
+  const product_id = 'prod-' + orgA;
+  const supplier_id = 'sup-' + orgA;
+  await withPgClient(connectorUrl, async client => {
+    const po = await forTenant(client, { orgId: orgA }, async tx => {
+      const before = await getInventoryDashboard(tx);
+      assert.deepEqual(before.kpis.map(k => k.value), [1, 0, 11, 11]);
+      await receiveStock(tx, { product_id, quantity: -11, reason: "fixture adjustment" });
+      const after = await getInventoryDashboard(tx);
+      assert.deepEqual(after.kpis.map(k => k.value), [1, 1, 0, 0]);
+      assert.deepEqual(after.lowStock.map(p => p.product_id), [product_id]);
+      return createPurchaseOrder(tx, { supplier_id, items: [{ product_id, quantity: 3 }] });
+    });
+    assert.ok(po);
+    assert.equal(po.total, 3);
+    assert.equal(po.supplier_id, supplier_id);
+    assert.equal(po.items.length, 1);
+    await forTenant(client, { orgId: orgB }, async tx => {
+      assert.equal(await getPurchaseOrder(tx, po.po_id), null);
+      assert.deepEqual((await getInventoryDashboard(tx)).kpis.map(k => k.value), [1, 0, 22, 22]);
+    });
+    await assert.rejects(forTenant(client, { orgId: orgA }, tx => createPurchaseOrder(tx, {
+      supplier_id, items: [{ product_id, quantity: 1 }, { product_id: "foreign", quantity: 1 }],
+    })), /not found/);
+    await forTenant(client, { orgId: orgA }, async tx => {
+      const result = await tx.query("select count(*)::int as orders from inventory_purchase_orders where status='submitted'");
+      assert.equal(result.rows[0].orders, 1);
+    });
+  });
+});

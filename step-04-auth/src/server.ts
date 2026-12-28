@@ -239,6 +239,6 @@ function failure(error: unknown) {
   if (error instanceof NoteNotFoundError || error instanceof InvalidCursorError) {
     return { isError: true as const, content: [{ type: "text" as const, text: error.message }] };
   }
-  const message = error instanceof Error ? error.message : String(error);
+  const message = "The service is temporarily unavailable. Retry the request.";
   return { isError: true as const, content: [{ type: "text" as const, text: `The notes store failed: ${message}` }] };
 }

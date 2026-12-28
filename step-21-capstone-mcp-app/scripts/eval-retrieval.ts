@@ -35,7 +35,7 @@ async function embed(text: string): Promise<number[]> {
   const account = process.env.WORKERS_AI_ACCOUNT_ID;
   if (!account) throw new Error("WORKERS_AI_ACCOUNT_ID required for real embeddings");
   const res = await fetch(`https://api.cloudflare.com/client/v4/accounts/${account}/ai/run/${MODEL}`, {
-    method: "POST", headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+    method: "POST", signal: AbortSignal.timeout(30000), redirect: "error", headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
     body: JSON.stringify({ text: [text] }),
   });
   const body = await res.json() as any;
@@ -48,7 +48,7 @@ async function embed(text: string): Promise<number[]> {
 function dbForOrg(orgId: string): string {
   const isDedicated = orgId.includes("enterprise") || orgId.includes("dedicated");
   const key = isDedicated
-    ? (process.env.TEST_DATABASE_URL_DEDICATED || process.env.DATABASE_URL_ADMIN_DEDICATED)
+    ? (process.env.TEST_DATABASE_URL_CONNECTOR_DEDICATED || process.env.TEST_DATABASE_URL_DEDICATED || process.env.DATABASE_URL_ADMIN_DEDICATED)
     : (process.env.TEST_DATABASE_URL_CONNECTOR || process.env.TEST_DATABASE_URL || process.env.DATABASE_URL_ADMIN);
   if (!key) throw new Error(`No DB URL configured for org ${orgId}`);
   return key;
