@@ -1,3 +1,5 @@
+import { forTenant as runWithTenant } from "../../src/db.ts";
+import { tenantKey, tenantObjectName, requireRole, isForbidden } from "../../src/tenant.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
 import pg from "pg";
@@ -26,14 +28,7 @@ async function withClient<T>(cs: string, fn: (c: pg.Client) => Promise<T>): Prom
 }
 
 async function forTenant<T>(c: pg.Client, orgId: string, fn: (tx: pg.Client) => Promise<T>): Promise<T> {
-  if (!orgId?.trim()) throw new Error("Tenant context is missing orgId.");
-  await c.query("begin");
-  try {
-    await c.query("select set_config('app.tenant_id', $1, true)", [orgId]);
-    const r = await fn(c);
-    await c.query("commit");
-    return r;
-  } catch (e) { await c.query("rollback").catch(()=>{}); throw e; }
+  return runWithTenant(c, { orgId }, fn);
 }
 
 async function seedTenant(adminUrl: string, orgId: string, tier: "shared"|"dedicated", binding: string) {
@@ -50,33 +45,32 @@ async function seedTenant(adminUrl: string, orgId: string, tier: "shared"|"dedic
   });
 }
 
-function tenantKey(orgId: string, ...parts: string[]): string {
-  if (!orgId?.trim()) throw new Error("missing orgId");
-  for (const p of parts) { if (!p?.trim()) throw new Error("empty"); if (p.includes(":")) throw new Error("colon"); }
-  return ["org", orgId, ...parts].join(":");
-}
-
-test("tenant helpers: tenantKey is scoped and rejects bad parts", () => {
-  assert.equal(tenantKey("org1", "settings"), "org:org1:settings");
-  assert.equal(tenantKey("org1", "cache", "orders"), "org:org1:cache:orders");
-  assert.throws(() => tenantKey("", "settings"));
-  assert.throws(() => tenantKey("org1", ""));
-  assert.throws(() => tenantKey("org1", "a:b"));
+test("tenant keys preserve scope and reject invalid parts", () => {
+  const a = { orgId: "org1", userId: "u1" };
+  assert.equal(tenantKey(a, "settings"), "org:org1:settings");
+  assert.equal(tenantKey(a, "cache", "orders"), "org:org1:cache:orders");
+  assert.throws(() => tenantKey({ orgId: "" }, "settings"));
+  assert.throws(() => tenantKey(a, ""));
+  assert.throws(() => tenantKey(a, "a:b"));
+  assert.equal(tenantObjectName(a), "org:org1:user:u1");
+  assert.notEqual(tenantObjectName(a), tenantObjectName({ ...a, orgId: "org2" }));
 });
 
-test("tenant helper: tenantObjectName shape is tenant-scoped", () => {
-  const name = (orgId: string, userId: string) => `org:${orgId}:user:${userId}`;
-  assert.equal(name("org1","u1"), "org:org1:user:u1");
-  assert.notEqual(name("org1","u1"), name("org2","u1"));
+test("role guard rejects demoted admins", () => {
+  assert.throws(() => requireRole({ role: "member" }, ["owner", "admin"], "update_company_settings"), isForbidden);
+  requireRole({ role: "admin" }, ["owner", "admin"], "update_company_settings");
 });
 
-test("role guard: demoted admin (member) cannot call admin tool", async () => {
-  // static/logic check: role guard must reject member for admin-only action
-  function requireRole(role: string, allowed: string[]) {
-    if (!allowed.includes(role)) { const e: any = new Error("Forbidden"); e.status = 403; throw e; }
-  }
-  assert.throws(() => requireRole("member", ["owner","admin"]), (e: any) => e?.status === 403);
-  requireRole("admin", ["owner","admin"]);
+test("tenant context is cleared after rollback on a reused connection", async () => {
+  await withClient(must("DATABASE_URL", SHARED_URL), async (c) => {
+    await assert.rejects(forTenant(c, ORG_A, async (tx) => {
+      const result = await tx.query("select current_setting('app.tenant_id') as tenant");
+      assert.equal(result.rows[0].tenant, ORG_A);
+      throw new Error("intentional rollback");
+    }), /intentional rollback/);
+    const result = await c.query("select nullif(current_setting('app.tenant_id', true), '') as tenant");
+    assert.equal(result.rows[0].tenant, null);
+  });
 });
 
 test("RLS isolation: company A cannot see company B rows (shared DB)", async () => {

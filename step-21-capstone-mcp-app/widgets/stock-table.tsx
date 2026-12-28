@@ -1,5 +1,5 @@
 import { createRoot } from "react-dom/client";
-import { baseCss, textFromContent, useWidgetData } from "./shared";
+import { baseCss, useWidgetData } from "./shared";
 
 type Product = { product_id: string; sku: string; name: string; supplier_name: string; reorder_point: number; reorder_qty: number; unit_cost: number; on_hand: number };
 type Payload = { products: Product[]; lowStockCount?: number };

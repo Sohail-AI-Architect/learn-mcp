@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { env } from "cloudflare:test";
 import worker from "../src/index";
 
@@ -364,8 +364,13 @@ describe("complete OAuth flow with a CIMD client (end-to-end)", () => {
       { jsonrpc: "2.0", id: 3, method: "tools/list", params: {} },
       accessToken,
     );
-    type ToolInfo = { name: string; annotations?: { readOnlyHint?: boolean; destructiveHint?: boolean } };
+    type ToolInfo = { name: string; inputSchema: { properties?: Record<string, unknown> }; annotations?: { readOnlyHint?: boolean; destructiveHint?: boolean } };
     const tools = ((listJson as { result?: { tools?: ToolInfo[] } }).result?.tools ?? []);
+    expect(tools.length).toBeGreaterThan(0);
+    for (const tool of tools) {
+      expect(JSON.stringify(tool.inputSchema), tool.name)
+        .not.toMatch(/"(org_id|orgId|user_id|userId|company_id|companyId|tenant_id|tenantId)"\s*:/);
+    }
     expect(tools.map((tool) => tool.name).sort()).toEqual([
       "add_policy_document",
       "answer_business_question",
@@ -415,7 +420,7 @@ describe("complete OAuth flow with a CIMD client (end-to-end)", () => {
     const schemaResult = (schemaJson as CallResult).result;
     expect(schemaResult?.isError).toBe(true);
     const msg = schemaResult?.content?.[0]?.text ?? "";
-    expect(msg.includes("not configured") || msg.includes("No Postgres")).toBe(true);
+    expect(msg).toBe("The tool failed: The database is not configured for this environment.");
   });
 
   it("replaces a signing key the current secret cannot decrypt instead of returning an empty 500", async () => {

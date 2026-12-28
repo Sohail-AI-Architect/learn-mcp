@@ -16,6 +16,6 @@ https://learn-mcp-step-18.raziasohail1987.workers.dev/mcp
 - Rollback practice: verified deployed version id (`1460ee79-e162-459c-9d0a-d425b5a68ef0`) and documented/validated rollback procedure in `RELEASE_CHECKLIST.md` (list versions then `cf versions deploy <previous>@100`); smoke test rerun after deploy confirmed healthy.
 
 ### Reflection
-- I learned that a safe MCP release is a pipeline, not one deploy command: tests, staging smoke, eval gate, manual approval, then production smoke and log watch.
-- The hard part was balancing real environment separation with free-tier resource limits; I handled it by keeping a mode switch/config and separate worker names/scripts while documenting the shared-resource quota constraint.
-- Next I will learn Step 19 generative UI dashboard and build an intent-driven widget that still uses the same safe MCP data boundaries.
+- What I learned: I learned that a safe MCP release is a pipeline, not one deploy command: tests, staging smoke, eval gate, manual approval, then production smoke and log watch.
+- What was hard and how I got past it: The hard part was balancing real environment separation with free-tier resource limits; I handled it by keeping a mode switch/config and separate worker names/scripts while documenting the shared-resource quota constraint.
+- What I will learn next on my own: Next I will learn Step 19 generative UI dashboard and build an intent-driven widget that still uses the same safe MCP data boundaries.

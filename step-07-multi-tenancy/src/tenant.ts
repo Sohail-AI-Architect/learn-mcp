@@ -1,5 +1,5 @@
-import type { Client } from "pg";
-import { forTenant, withPgClient } from "./db";
+import type { DbClient as Client } from "./db.ts";
+import { forTenant, withPgClient } from "./db.ts";
 
 export type Role = "owner" | "admin" | "member";
 export type TenantTier = "shared" | "dedicated";

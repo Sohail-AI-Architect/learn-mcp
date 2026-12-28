@@ -1,4 +1,4 @@
-import type { Client } from "pg";
+import type { DbClient as Client } from "./db.ts";
 import { forTenant, withPgClient } from "./db.ts";
 import { resolveTenant } from "./tenant.ts";
 import type { TenantEnvelope } from "./tenant.ts";

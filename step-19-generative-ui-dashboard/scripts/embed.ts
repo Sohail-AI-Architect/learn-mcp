@@ -1,4 +1,3 @@
-import { createHash } from "node:crypto";
 import { Client } from "pg";
 
 /**
@@ -125,7 +124,7 @@ async function embedReal(texts: string[]): Promise<number[][]> {
     body: JSON.stringify({ text: texts }),
   });
   const body = await res.json() as any;
-  if (!res.ok || !body?.success) throw new Error(`Workers AI error: ${JSON.stringify(body).slice(0, 500)}`);
+  if (!res.ok || !body?.success) throw new Error(`Workers AI error: ${res.status}`);
   const data = body.result?.data;
   if (!Array.isArray(data)) throw new Error("Workers AI returned no data array");
   for (const v of data) { if (!Array.isArray(v) || v.length !== DIMS) throw new Error(`Expected ${DIMS} dims, got ${Array.isArray(v)?v.length:typeof v}`); }
@@ -186,9 +185,9 @@ async function embedProductsForOrg(cs: string, orgId: string) {
 
 async function main() {
   const sharedDev = process.env.DATABASE_URL_ADMIN;
-  const sharedProd = process.env.PROD_DATABASE_URL_ADMIN;
+  const sharedProd = process.argv.includes("--production") ? process.env.PROD_DATABASE_URL_ADMIN : undefined;
   const dedDev = process.env.DATABASE_URL_ADMIN_DEDICATED;
-  const dedProd = process.env.PROD_DATABASE_URL_ADMIN_DEDICATED;
+  const dedProd = process.argv.includes("--production") ? process.env.PROD_DATABASE_URL_ADMIN_DEDICATED : undefined;
   const sharedTest = process.env.TEST_DATABASE_URL;
   const dedTest = process.env.TEST_DATABASE_URL_DEDICATED;
   const targets: Array<{label:string; cs?:string; orgId:string; policies:PolicyDoc[]}> = [

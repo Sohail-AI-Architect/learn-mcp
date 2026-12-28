@@ -1,6 +1,6 @@
 import { McpServer } from "@modelcontextprotocol/server";
 import { AsyncLocalStorage } from "node:async_hooks";
-import type { Client } from "pg";
+import type { DbClient as Client } from "./db.ts";
 import { z } from "zod";
 import { getContext } from "./context";
 import { isForbidden, requireRole } from "./identity";
@@ -316,6 +316,8 @@ function failure(error: unknown) {
   if (isForbidden(error)) {
     return { isError: true as const, content: [{ type: "text" as const, text: (error as Error).message }] };
   }
-  const message = error instanceof Error ? error.message : String(error);
+  const message = error instanceof Error && /not configured|No Postgres/i.test(error.message)
+    ? "The database is not configured for this environment."
+    : "The service is temporarily unavailable. Retry the request.";
   return { isError: true as const, content: [{ type: "text" as const, text: `The tool failed: ${message}` }] };
 }

@@ -11,7 +11,7 @@
     "types": ["node"]
   },
   "include": [
-    "src/**/*.ts",
+    "src/**/*.ts", "examples/**/*.ts",
     "tests/**/*.ts",
     "vite.config.ts",
     "vitest.config.ts",

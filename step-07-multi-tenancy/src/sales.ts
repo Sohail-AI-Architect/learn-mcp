@@ -1,4 +1,4 @@
-import type { Client } from "pg";
+import type { DbClient as Client } from "./db.ts";
 
 /**
  * The ten business questions, each a fixed, reviewed, parameterized query.

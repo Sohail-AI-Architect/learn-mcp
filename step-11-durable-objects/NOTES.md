@@ -33,6 +33,6 @@ pm run test:db PASS (45 pass, 0 fail)
 - ChatGPT: no Step 10 connector was installed (verified in settings search). Added Step 11 custom MCP connector, completed OAuth sign-in/consent as Bob (Enterprise) and returned to ChatGPT; connector appears in installed plugins settings. ChatGPT in-chat draft/rate-limit interaction was not fully captured in-pane after connect. Evidence screenshot: chatgpt.png.
 
 ## Reflection
-- I learned that Durable Objects are the right place for small per-user state that must be strongly consistent, like a draft order and a rate-limit counter, while Neon remains the source of truth for real orders.
-- The hardest part was wiring the DO binding/config and keeping tenant-safe naming (org:<orgId>:user:<userId>) while also handling Cloudflare config/test quirks; I fixed it by checking cf config types and isolating the binding/test issues.
-- Next I will learn to prove DO-backed flows end-to-end in live clients more reliably and add clearer operator diagnostics for MCP connect failures.
+- What I learned: I learned that Durable Objects are the right place for small per-user state that must be strongly consistent, like a draft order and a rate-limit counter, while Neon remains the source of truth for real orders.
+- What was hard and how I got past it: The hardest part was wiring the DO binding/config and keeping tenant-safe naming (org:<orgId>:user:<userId>) while also handling Cloudflare config/test quirks; I fixed it by checking cf config types and isolating the binding/test issues.
+- What I will learn next on my own: Next I will learn to prove DO-backed flows end-to-end in live clients more reliably and add clearer operator diagnostics for MCP connect failures.

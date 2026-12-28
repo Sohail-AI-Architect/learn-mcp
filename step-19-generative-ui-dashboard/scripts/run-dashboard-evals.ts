@@ -86,10 +86,11 @@ async function askModel(prompt: string): Promise<string | null> {
     messages: [{ role: "user", content: prompt }],
   };
   const response = await fetch("https://api.anthropic.com/v1/messages", {
-    method: "POST",
+    method: "POST", redirect: "error", signal: AbortSignal.timeout(30000),
     headers: { "content-type": "application/json", "x-api-key": apiKey!, "anthropic-version": "2023-06-01" },
     body: JSON.stringify(body),
   });
+  if (!response.ok) throw new Error("Dashboard evaluation failed");
   const json = (await response.json()) as { content?: Array<{ type: string; text?: string }> };
   const text = (json.content ?? []).filter((block) => block.type === "text").map((block) => block.text ?? "").join(" ").trim().toLowerCase();
   const match = DASHBOARD_INTENTS.find((intent) => text.includes(intent));
@@ -106,6 +107,11 @@ if (!checkOnly && apiKey) {
   }
 }
 
+if (checkOnly) {
+  if (problems.length) throw new Error(problems.join("\n"));
+  console.log("Dashboard contract passed for " + rows.length + " prompts");
+  process.exit(0);
+}
 const out = {
   generated_at: new Date().toISOString(),
   model,

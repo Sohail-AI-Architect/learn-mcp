@@ -24,6 +24,7 @@ async function main() {
 
   ok = await check("POST /mcp returns 401 + WWW-Authenticate", async () => {
     const res = await fetch(`${base}/mcp`, {
+      signal: AbortSignal.timeout(12000), redirect: "error",
       method: "POST",
       headers: { "content-type": "application/json", accept: "application/json, text/event-stream" },
       body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-03-26", capabilities: {}, clientInfo: { name: "smoke", version: "1.0" } } }),
@@ -34,7 +35,7 @@ async function main() {
   }) && ok;
 
   ok = await check("protected-resource metadata returns 200", async () => {
-    const res = await fetch(`${base}/.well-known/oauth-protected-resource/mcp`);
+    const res = await fetch(`${base}/.well-known/oauth-protected-resource/mcp`, { signal: AbortSignal.timeout(12000), redirect: "error" });
     if (res.status !== 200) throw new Error(`expected 200, got ${res.status}`);
     const body = await res.text();
     if (!body.includes("resource")) throw new Error("metadata missing resource field");
@@ -42,12 +43,12 @@ async function main() {
 
   ok = await check("unauthenticated /mcp does not expose tools/list result", async () => {
     const res = await fetch(`${base}/mcp`, {
+      signal: AbortSignal.timeout(12000), redirect: "error",
       method: "POST",
       headers: { "content-type": "application/json", accept: "application/json, text/event-stream" },
       body: JSON.stringify({ jsonrpc: "2.0", id: 2, method: "tools/list", params: {} }),
     });
-    const text = await res.text();
-    if (res.status === 200 && text.includes('"tools"')) throw new Error("tools/list leaked without auth");
+    if (res.status !== 401) throw new Error("Expected an authentication challenge for tools/list");
   }) && ok;
 
   console.log(ok ? "\nSMOKE: PASS" : "\nSMOKE: FAIL");

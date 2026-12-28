@@ -1,4 +1,4 @@
-import type { Client } from "pg";
+import type { DbClient as Client } from "./db.ts";
 
 /**
  * Reads the live design out of Postgres, so the model explains the database that

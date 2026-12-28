@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { env } from "cloudflare:test";
 import worker from "../src/index";
 
@@ -350,6 +350,16 @@ describe("complete OAuth flow with a CIMD client (end-to-end)", () => {
       { jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "list_notes", arguments: {} } },
       accessToken,
     );
+    const { json: listJson } = await rpc(
+      { jsonrpc: "2.0", id: 3, method: "tools/list", params: {} }, accessToken,
+    );
+    type ToolInfo = { name: string; inputSchema: object };
+    const tools = ((listJson as { result?: { tools?: ToolInfo[] } }).result?.tools ?? []);
+    expect(tools.length).toBeGreaterThan(0);
+    for (const tool of tools) {
+      expect(JSON.stringify(tool.inputSchema), tool.name)
+        .not.toMatch(/"(org_id|orgId|user_id|userId|company_id|companyId|tenant_id|tenantId)"\s*:/);
+    }
     expect(callRes.status, `tools/call failed: ${JSON.stringify(callJson)}`).toBe(200);
     expect(callJson).toHaveProperty("result");
   });

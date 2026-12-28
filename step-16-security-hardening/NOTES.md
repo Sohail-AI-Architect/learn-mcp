@@ -15,6 +15,6 @@ https://learn-mcp-step-16.raziasohail1987.workers.dev/mcp
 - Browser pane (1-connector rule): removed Step 15 connector from Claude and ChatGPT, added Step 16 connector on Claude (`plugins/yours`, step-16 visible) and attempted add on ChatGPT (Step 15 uninstalled). Screenshots: `claude.png`, `chatgpt.png`.
 
 ### Reflection
-- I learned that MCP security is mostly about making the server enforce rules itself: verify tokens, bind tenant identity, and require explicit confirmation for destructive actions.
-- The hard part was making confirmations safe in a stateless flow; I fixed it by sealing request state with HMAC over org/user/tool/args/expiry and refusing any mismatch or replay.
-- Next I will learn Step 17 testing/evals/observability and prove the server with automated checks and traces.
+- What I learned: I learned that MCP security is mostly about making the server enforce rules itself: verify tokens, bind tenant identity, and require explicit confirmation for destructive actions.
+- What was hard and how I got past it: The hard part was making confirmations safe in a stateless flow; I fixed it by sealing request state with HMAC over org/user/tool/args/expiry and refusing any mismatch or replay.
+- What I will learn next on my own: Next I will learn Step 17 testing/evals/observability and prove the server with automated checks and traces.

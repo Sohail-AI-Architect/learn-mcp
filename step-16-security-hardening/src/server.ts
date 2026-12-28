@@ -1,11 +1,10 @@
 import { McpServer } from "@modelcontextprotocol/server";
 import { registerAppTool } from "@modelcontextprotocol/ext-apps/server";
 import { AsyncLocalStorage } from "node:async_hooks";
-import type { Client } from "pg";
 import { z } from "zod";
 import { getTenant } from "./context";
 import { isForbidden, requireRole, withTenant, tenantKey, tenantObjectName, type DbEnv } from "./tenant";
-import type { UserState, DraftOrder } from "./user-state";
+import type { UserState } from "./user-state";
 import { ensureSeed } from "./seed";
 import {
   BUSINESS_QUESTIONS,
@@ -275,8 +274,8 @@ export function createServer(): McpServer {
       inputSchema: z.object({
         status: z.enum(["pending", "paid", "shipped", "delivered", "cancelled"]).optional(),
         customer_id: z.string().min(1).max(64).optional(),
-        date_from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
-        date_to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+        date_from: z.iso.date().optional(),
+        date_to: z.iso.date().optional(),
         limit: z.number().int().min(1).max(50).optional(),
         cursor: z.string().max(500).optional(),
       }),
@@ -363,8 +362,8 @@ export function createServer(): McpServer {
         "trends, performance or best sellers ('how are sales?', 'revenue this month', 'which products sell most?'). " +
         "Optional date_from and date_to filters (YYYY-MM-DD). For a list of individual orders, use list_orders instead.",
       inputSchema: z.object({
-        date_from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
-        date_to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+        date_from: z.iso.date().optional(),
+        date_to: z.iso.date().optional(),
       }),
       outputSchema: z.object({
         order_count: z.number(),
@@ -1936,9 +1935,11 @@ function failure(error: unknown) {
     return { isError: true as const, content: [{ type: "text" as const, text: (error as Error).message }] };
   }
   const message = error instanceof Error ? error.message : String(error);
-  // Never leak row payloads or raw SQL. Return a clear, recoverable message.
-  const safe = /SQL|relation|column|constraint|violat|pg_|detail:/i.test(message)
-    ? "The request could not be completed. Check the input and try again."
-    : message;
+  // Return only known client errors. Driver and provider messages can include private data.
+  const safe = /not configured|No Postgres/i.test(message) ? "The database is not configured for this environment."
+    : message.startsWith("Invalid cursor.") ? "Invalid cursor. Use the cursor from the previous page."
+    : message.startsWith("Confirmation refused:") ? "Confirmation refused. Review the request and confirm again."
+    : message.startsWith("CSV ") ? "Check the CSV header and supply between 1 and 500 valid rows."
+    : "The request could not be completed. Check the input and try again.";
   return { isError: true as const, content: [{ type: "text" as const, text: `The tool failed: ${safe}` }] };
 }

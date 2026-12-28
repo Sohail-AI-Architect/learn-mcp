@@ -91,9 +91,11 @@ export function createCimdFetch(options?: {
       headers.set("If-None-Match", cached.etag);
     }
 
+    const deadline = AbortSignal.timeout(5000);
     const response = await doFetch(url.toString(), {
       ...init,
       headers,
+      signal: init?.signal ? AbortSignal.any([init.signal, deadline]) : deadline,
       redirect: "manual", // never follow redirects automatically
     });
 
@@ -122,8 +124,24 @@ export function createCimdFetch(options?: {
 
     // Cache the body when the server provides an ETag for future revalidation.
     const etag = response.headers.get("etag");
-    const body = await response.text();
+    const reader = response.body?.getReader();
+    if (!reader) throw new Error("Missing metadata body.");
+    const decoder = new TextDecoder();
+    let size = 0;
+    let body = "";
+    for (;;) {
+      const chunk = await reader.read();
+      if (chunk.done) break;
+      size += chunk.value.byteLength;
+      if (size > 65536) {
+        await reader.cancel();
+        throw new Error("Metadata exceeds 64 KiB.");
+      }
+      body += decoder.decode(chunk.value, { stream: true });
+    }
+    body += decoder.decode();
     if (etag) {
+      if (cache.size >= 64 && !cache.has(key)) cache.delete(cache.keys().next().value!);
       cache.set(key, { etag, body, headers: new Headers(response.headers) });
     }
     return new Response(body, {

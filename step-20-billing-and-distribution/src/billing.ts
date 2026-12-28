@@ -1,6 +1,5 @@
-import type { Client } from "pg";
+import type { DbClient as Client } from "./db.ts";
 import { forTenant, withPgClient } from "./db.ts";
-import { tenantKey, type TenantContext, type TenantEnvelope } from "./tenant.ts";
 
 export type PlanName = "free" | "pro" | "team";
 
@@ -66,7 +65,6 @@ export type StripeEventLike = {
 export type WebhookResult = { ok: boolean; applied: boolean; reason: string; orgId?: string; plan?: PlanName };
 
 export async function applyStripeEvent(sharedDatabaseUrl: string, event: StripeEventLike): Promise<WebhookResult> {
-  const sessionId = String(event.data?.object?.id ?? event.data?.object?.checkout_session ?? event.data?.object?.metadata?.session_id ?? "");
   const obj = event.data?.object ?? {};
   // For checkout.session.completed, session id is object.id. For subscription events, we may get metadata.session_id; else fallback.
   const checkoutSessionId =
@@ -183,14 +181,12 @@ async function hmacSha256Hex(secret: string, payload: string): Promise<string> {
 
 export async function verifyStripeSignature(rawBody: string, header: string | null, secret: string): Promise<boolean> {
   if (!header || !secret) return false;
-  const parts = Object.fromEntries(header.split(",").map((p) => {
-    const i = p.indexOf("=");
-    return [p.slice(0, i).trim(), p.slice(i + 1).trim()];
-  }));
-  const t = parts["t"]; const v1 = parts["v1"];
-  if (!t || !v1) return false;
+  const fields = header.split(",").map((field) => field.trim());
+  const times = fields.filter((field) => field.startsWith("t="));
+  const t = times[0]?.slice(2);
+  if (times.length !== 1 || !t || !/^\d+$/.test(t) || Math.abs(Date.now() / 1000 - Number(t)) > 300) return false;
   const expected = await hmacSha256Hex(secret, `${t}.${rawBody}`);
-  return timingSafeEqual(expected, v1);
+  return fields.some((field) => field.startsWith("v1=") && timingSafeEqual(expected, field.slice(3)));
 }
 
 export type CreateCheckoutArgs = {
@@ -218,6 +214,8 @@ export async function createStripeCheckoutSession(args: CreateCheckoutArgs): Pro
   if (args.customerEmail) body.set("customer_email", args.customerEmail);
   const res = await fetch("https://api.stripe.com/v1/checkout/sessions", {
     method: "POST",
+    signal: AbortSignal.timeout(10_000),
+    redirect: "error",
     headers: {
       authorization: `Bearer ${args.stripeSecretKey}`,
       "content-type": "application/x-www-form-urlencoded",
@@ -225,7 +223,7 @@ export async function createStripeCheckoutSession(args: CreateCheckoutArgs): Pro
     body,
   });
   const json = await res.json() as any;
-  if (!res.ok) throw new Error(`Stripe checkout failed: ${json?.error?.message ?? res.status}`);
+  if (!res.ok) throw new Error(`Stripe checkout failed: ${res.status}`);
   return { id: String(json.id), url: String(json.url) };
 }
 

@@ -4,7 +4,7 @@ import { z } from "zod";
 /**
  * A deliberately badly designed version of the notes tool, kept beside the real
  * one so the difference is easy to see. Nothing imports this file: it is never
- * deployed, and tsconfig.json does not type-check it.
+ * deployed, but CI does type-check this counterexample.
  *
  * Compare it with `list_notes` in src/server.ts. The comparison is written up in
  * examples/tool-design-comparison.md.

@@ -16,6 +16,6 @@ https://learn-mcp-step-12.raziasohail1987.workers.dev/mcp
 - Browser pane (1-connector rule): removed Step 11 connector, added Step 12 connector on Claude (`plugins/yours`, connector visible; connect showed flake) and on ChatGPT (Step 11 uninstalled, Step 12 added in settings). Screenshots: `claude.png`, `chatgpt.png`.
 
 ### Reflection
-- I learned that queue consumers must be idempotent and carry a tenant envelope, because retries/DLQ mean the same batch can arrive again.
-- The hard part was keeping tenant isolation and mid-import authority re-checks correct (member removed => refuse remaining rows) across async queue delivery; I fixed it with a DB membership/role re-check before writes and row-level idempotency keys.
-- Next I will learn the next Step 13 workflow/orchestration pattern and prove a durable multi-step background flow end to end.
+- What I learned: I learned that queue consumers must be idempotent and carry a tenant envelope, because retries/DLQ mean the same batch can arrive again.
+- What was hard and how I got past it: The hard part was keeping tenant isolation and mid-import authority re-checks correct (member removed => refuse remaining rows) across async queue delivery; I fixed it with a DB membership/role re-check before writes and row-level idempotency keys.
+- What I will learn next on my own: Next I will learn the next Step 13 workflow/orchestration pattern and prove a durable multi-step background flow end to end.

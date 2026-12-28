@@ -1,2 +1,4 @@
-BETTER_AUTH_SECRET=replace-with-a-random-32-char-secret
+# Private development settings only. CI does not need this file.
+BETTER_AUTH_SECRET=
+# Public origin of this local server
 BETTER_AUTH_URL=http://localhost:8787

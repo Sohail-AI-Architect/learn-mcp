@@ -388,9 +388,8 @@ export default {
             accessTokenClaims as { sub?: string; org_id?: unknown; email?: unknown },
           );
         } catch (err) {
-          const message = err instanceof Error ? err.message : String(err);
           const status = typeof err === "object" && err !== null && (err as { status?: number }).status === 403 ? 403 : 401;
-          return jsonError(message, status);
+          return jsonError(status === 403 ? "Company access denied." : "Unable to verify identity.", status);
         }
         // Run the MCP handler inside per-request context. No request data in module scope.
         return runWithDb({ d1: env.DB, env }, () =>
@@ -411,16 +410,15 @@ export default {
           );
         }
       } catch (err) {
-        console.error("[auth] signing-key check failed", err);
+        console.error("[auth] signing-key check failed");
       }
     }
 
     try {
       return await auth.handler(request);
     } catch (err) {
-      console.error("[auth] unhandled error", err);
-      const message = err instanceof Error ? err.message : "Unexpected authentication error";
-      return jsonError(message, 500);
+      console.error("[auth] unhandled error");
+      return jsonError("Unexpected authentication error", 500);
     }
   },
 };

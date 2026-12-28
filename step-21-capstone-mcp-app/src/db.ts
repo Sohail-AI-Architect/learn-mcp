@@ -13,6 +13,8 @@ export function createPgClient(
 ): Client {
   const config: ClientConfig = {
     connectionString,
+    connectionTimeoutMillis: 10000,
+    query_timeout: 30000,
     application_name: "learn-mcp-step-21",
   };
   const client = new Client(config);
@@ -22,7 +24,7 @@ export function createPgClient(
 
 function logClientError(error: Error): void {
   const code = (error as Error & { code?: string }).code;
-  console.error(`[db] client error${code ? ` (${code})` : ""}: ${error.message}`);
+  console.error(`[db] client error${code ? ` (${code})` : ""}`);
 }
 
 /** Connect, run the work, always close. */
@@ -70,3 +72,5 @@ export async function forTenant<T>(
     throw error;
   }
 }
+// A fixed SQL expression. Reads the context set by forTenant in this transaction.
+export const tenantIdSql = "current_setting('app.tenant_id', true)";

@@ -40,8 +40,8 @@ https://learn-mcp-step-07.raziasohail1987.workers.dev/mcp
 
 ## Screenshots
 
-- `claude.png` — pending capture (connect Claude to live `/mcp` as Acme/Enterprise demo users and show two companies seeing only their own data + cross-company request refused + member vs admin settings check).
-- `chatgpt.png` — pending capture (same proof in ChatGPT).
+- [Existing `claude.png`](claude.png) needs a fresh cross-tenant check on the release commit.
+- [Existing `chatgpt.png`](chatgpt.png) needs a fresh cross-tenant check on the release commit.
 
 What I learned: Multi-tenancy is an architecture, not a column — one resolved tenant context plus a router and RLS/FORCE RLS keep every surface (DB, KV keys, tools) scoped to the verified company.
 What was hard & how I got past it: Making routing work across shared and dedicated databases while keeping tools tier-unaware; I centralized it in a tenant resolver + `withTenant()` router and proved isolation with real RLS tests on both DBs.

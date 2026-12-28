@@ -14,6 +14,6 @@ https://learn-mcp-step-17.raziasohail1987.workers.dev/mcp
 - Browser pane (1-connector rule): removed Step 16 connector from Claude and ChatGPT, added Step 17 on Claude (`plugins/yours`, step-17 visible) and attempted add on ChatGPT. Screenshots: `claude.png`, `chatgpt.png`.
 
 ### Reflection
-- I learned that tests and evals catch different failures: tests prove the server behavior, while evals prove the model still picks the right tool and widget for real prompts.
-- The hard part was keeping observability useful without leaking secrets; I solved it by logging only structured IDs/result/timing fields and sanitizing blocked keys.
-- Next I will learn Step 18 deploy-and-test to verify the production server end to end across clients with a real rollout checklist.
+- What I learned: I learned that tests and evals catch different failures: tests prove the server behavior, while evals prove the model still picks the right tool and widget for real prompts.
+- What was hard and how I got past it: The hard part was keeping observability useful without leaking secrets; I solved it by logging only structured IDs/result/timing fields and sanitizing blocked keys.
+- What I will learn next on my own: Next I will learn Step 18 deploy-and-test to verify the production server end to end across clients with a real rollout checklist.
