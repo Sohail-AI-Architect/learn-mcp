@@ -36,6 +36,12 @@ jobs:
       - name: Check files, encoding, LF endings, secrets, configs and migrations
         run: python scripts/ci_hygiene.py
 
+      - name: Scan every step with the bootcamp credential rules
+        run: |
+          for dir in step-{00..21}-*; do
+            python3 skills/work-checker/scripts/check.py secrets "$dir"
+          done
+
   readiness:
     name: step-00-readiness-check
     runs-on: ubuntu-latest

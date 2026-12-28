@@ -1,5 +1,6 @@
 # Private development settings only. CI does not need this file.
 BETTER_AUTH_SECRET=
+# Public origin of this local server
 BETTER_AUTH_URL=http://localhost:8787
 CONFIRMATION_SECRET=
 DATABASE_URL_ADMIN=
@@ -16,7 +17,9 @@ EMBEDDING_MODE=test
 WORKERS_AI_API_TOKEN=
 SEARCH_ABSTAIN_DISTANCE=0.60
 STRIPE_SECRET_KEY=
+# Signing secret for the isolated test webhook
 STRIPE_WEBHOOK_SECRET=
+# Test-mode price IDs
 STRIPE_PRICE_PRO=
 STRIPE_PRICE_TEAM=
 

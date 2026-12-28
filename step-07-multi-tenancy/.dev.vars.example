@@ -1,5 +1,6 @@
 # Private development settings only. CI does not need this file.
 BETTER_AUTH_SECRET=
+# Public origin of this local server
 BETTER_AUTH_URL=http://localhost:8787
 DATABASE_URL_ADMIN=
 TEST_DATABASE_URL=
