@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test, after } from "node:test";
 import { forTenant, withPgClient } from "../src/db.ts";
 
 const adminUrl = process.env.TEST_DATABASE_URL ?? "";
@@ -39,7 +39,7 @@ test("inventory tenant isolation: connector cannot see other company's rows", as
   });
 });
 
-test("inventory tenant isolation: cleanup", async () => {
+after(async () => {
   await withPgClient(adminUrl, async (client) => {
     for (const org of [orgA, orgB]) {
       await forTenant(client, { orgId: org }, async (tx) => {

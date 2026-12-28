@@ -450,7 +450,7 @@ describe("complete OAuth flow with a CIMD client (end-to-end)", () => {
     const schemaResult = (schemaJson as CallResult).result;
     expect(schemaResult?.isError).toBe(true);
     const msg = schemaResult?.content?.[0]?.text ?? "";
-    expect(msg.includes("not configured") || msg.includes("No Postgres")).toBe(true);
+    expect(msg).toBe("The tool failed: The database is not configured for this environment.");
   });
 
   it("replaces a signing key the current secret cannot decrypt instead of returning an empty 500", async () => {

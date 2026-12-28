@@ -2113,7 +2113,8 @@ function failure(error: unknown) {
   }
   const message = error instanceof Error ? error.message : String(error);
   // Return only known client errors. Driver and provider messages can include private data.
-  const safe = message.startsWith("Invalid cursor.") ? "Invalid cursor. Use the cursor from the previous page."
+  const safe = /not configured|No Postgres/i.test(message) ? "The database is not configured for this environment."
+    : message.startsWith("Invalid cursor.") ? "Invalid cursor. Use the cursor from the previous page."
     : message.startsWith("Confirmation refused:") ? "Confirmation refused. Review the request and confirm again."
     : message.startsWith("CSV ") ? "Check the CSV header and supply between 1 and 500 valid rows."
     : "The request could not be completed. Check the input and try again.";

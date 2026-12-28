@@ -316,6 +316,8 @@ function failure(error: unknown) {
   if (isForbidden(error)) {
     return { isError: true as const, content: [{ type: "text" as const, text: (error as Error).message }] };
   }
-  const message = "The service is temporarily unavailable. Retry the request.";
+  const message = error instanceof Error && /not configured|No Postgres/i.test(error.message)
+    ? "The database is not configured for this environment."
+    : "The service is temporarily unavailable. Retry the request.";
   return { isError: true as const, content: [{ type: "text" as const, text: `The tool failed: ${message}` }] };
 }
