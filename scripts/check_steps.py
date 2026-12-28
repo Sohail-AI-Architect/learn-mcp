@@ -1,5 +1,6 @@
 """Check the bootcamp inventory from the repo root without installing packages."""
 from pathlib import Path
+import os
 import re
 import subprocess
 import sys
@@ -7,6 +8,7 @@ import sys
 files = set(subprocess.check_output(["git", "ls-files", "-z"]).decode().strip("\0").split("\0"))
 workflow = Path(".github/workflows/ci.yml").read_text()
 errors = []
+inventory = ["## Bootcamp inventory", "", "| Step | Files | Directories including root |", "| --- | ---: | --- |"]
 
 
 def require(value, message):
@@ -22,7 +24,10 @@ for n in range(22):
         continue
     root = roots.pop()
     paths = {p[len(root)+1:] for p in files if p.startswith(root + "/")}
-    print(root, len(paths), "files in", len({Path(p).parent for p in paths}), "directories")
+    directories = sorted({str(parent) for p in paths for parent in Path(p).parents})
+    print(root, len(paths), "files in", len(directories), "directories")
+    labels = ", ".join(f"`{directory}`" for directory in directories)
+    inventory.append(f"| `{root}` | {len(paths)} | {labels} |")
     require(root in workflow, f"{root} missing CI entry")
     required = ["README.md", "NOTES.md", "verification/README.md"]
     if n in (17, 18, 21):
@@ -67,6 +72,9 @@ for n in range(22):
             require(code.strip() and not re.search(r"\b(?:TODO|FIXME)\b|(?:it|test|describe)\.(?:skip|only|todo)\(", code),
                     f"{root}/{p} unfinished source or disabled suite")
 
+if summary := os.getenv("GITHUB_STEP_SUMMARY"):
+    with open(summary, "a", encoding="utf-8") as report:
+        report.write("\n".join(inventory) + "\n")
+
 if errors:
     sys.exit("\n".join(errors))
-
