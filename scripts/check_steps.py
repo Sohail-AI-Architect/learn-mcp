@@ -1,0 +1,57 @@
+"""Check the bootcamp inventory from the repo root without installing packages."""
+from pathlib import Path
+import re
+import subprocess
+import sys
+
+files = set(subprocess.check_output(["git", "ls-files", "-z"]).decode().strip("\0").split("\0"))
+workflow = Path(".github/workflows/ci.yml").read_text()
+errors = []
+
+
+def require(value, message):
+    if not value:
+        errors.append(message)
+
+
+for n in range(22):
+    prefix = f"step-{n:02}-"
+    roots = {p.split("/")[0] for p in files if p.startswith(prefix)}
+    if len(roots) != 1:
+        errors.append(f"{prefix} expected one project, found {len(roots)}")
+        continue
+    root = roots.pop()
+    paths = {p[len(root)+1:] for p in files if p.startswith(root + "/")}
+    print(root, len(paths), "files in", len({Path(p).parent for p in paths}), "directories")
+    require(root in workflow, f"{root} missing CI entry")
+    required = ["README.md", "NOTES.md"]
+    if n:
+        required += ["package.json", "package-lock.json", "tsconfig.json", ".dev.vars.example",
+                     "src/index.ts", "src/server.ts", "wrangler.jsonc" if n < 3 else "cloudflare.config.ts"]
+        require(any(p.startswith("tests/") and p.endswith(".test.ts") for p in paths), f"{root} missing tests")
+        if n >= 5:
+            require(any(p.startswith("tests-db/") for p in paths), f"{root} missing database tests")
+        if n >= 7:
+            required += ["test/tenancy/tenancy.test.ts"]
+        if n >= 9:
+            required += ["tsconfig.widgets.json", "scripts/build-widgets.mjs"]
+        if n >= 17:
+            required += ["scripts/check-architecture.sh", "ARCHITECTURE.md"]
+    else:
+        for i in range(1, 8):
+            heading = re.search(rf"^### {i}\. (.+)$", Path(root, "README.md").read_text(), re.M)
+            require(heading and re.search(rf"^\| {i}\. {re.escape(heading[1])} \| (Yes|No) \| [^|]+ \|$",
+                                          Path(root, "NOTES.md").read_text(), re.M), f"{root} check {i} missing")
+        notes = Path(root, "NOTES.md").read_text()
+        for field in ("node:", "npm:", "git:", "Reflection", "What I learned", "What was hard", "What I will learn next"):
+            require(field in notes, f"{root} missing {field}")
+    for p in required:
+        require(p in paths and Path(root, p).read_bytes().strip(), f"{root}/{p} missing or empty")
+    for p in paths:
+        if p.endswith((".ts", ".tsx", ".mjs", ".sql", ".py")) and not p.endswith(".d.ts"):
+            code = Path(root, p).read_text()
+            require(code.strip() and not re.search(r"\b(?:TODO|FIXME)\b|(?:it|test|describe)\.(?:skip|only|todo)\(", code),
+                    f"{root}/{p} unfinished source or disabled suite")
+
+if errors:
+    sys.exit("\n".join(errors))

@@ -6,6 +6,11 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      staging:
+        description: Verify an isolated staging deployment
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -16,6 +21,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-python@v5
         with:
@@ -23,6 +30,15 @@ jobs:
 
       - name: Check files, encoding, LF endings, secrets, configs and migrations
         run: python scripts/ci_hygiene.py
+
+  readiness:
+    name: step-00-readiness-check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 scripts/check_steps.py
 
   steps-matrix:
     name: ${{ matrix.step }}
@@ -58,6 +74,8 @@ jobs:
         working-directory: ${{ matrix.step }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-node@v4
         with:
@@ -67,7 +85,7 @@ jobs:
           cache-dependency-path: ${{ matrix.step }}/package-lock.json
 
       - name: Install dependencies
-        run: npm ci
+        run: npm ci --no-audit
 
       - name: Build widgets (steps that have widgets)
         run: npm run build:widgets --if-present
@@ -75,5 +93,39 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
+      - name: Strict types and unused code
+        run: |
+          ./node_modules/.bin/tsc --strict --noEmit --noUnusedLocals --noUnusedParameters
+          if test -f tsconfig.widgets.json; then
+            ./node_modules/.bin/tsc -p tsconfig.widgets.json --strict --noEmit --noUnusedLocals --noUnusedParameters
+          fi
+
       - name: Unit tests (no .dev.vars or live databases)
-        run: npx vitest run
+        if: ${{ !cancelled() }}
+        run: ./node_modules/.bin/vitest run
+
+      - name: Check architecture where implemented
+        if: ${{ !cancelled() }}
+        run: npm run arch:check --if-present
+
+  advisories:
+    name: Production dependencies
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Audit every tracked step lockfile including nested projects
+        run: |
+          git ls-files -z -- 'step-*/package-lock.json' > "$RUNNER_TEMP/locks"
+          test -s "$RUNNER_TEMP/locks"
+          failed=0
+          while IFS= read -r -d '' lock; do
+            echo "Auditing $lock"
+            (cd "$(dirname "$lock")" && npm audit --omit=dev --audit-level=low --ignore-scripts) || failed=1
+          done < "$RUNNER_TEMP/locks"
+          exit "$failed"
