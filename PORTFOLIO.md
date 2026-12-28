@@ -4,6 +4,25 @@ This repository is my completed fork of the [Panaversity CCDV-F Bootcamp Part I]
 
 The bootcamp's upstream material (`README.md`, `AGENTS.md`, `SUBMITTING.md`, `RANKING.md`, step READMEs and `docs/`) stays intact so the fork can still sync with the upstream bootcamp. This page is a portfolio index for the implementation work in this fork.
 
+[![CI](https://github.com/Sohail-AI-Architect/learn-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/Sohail-AI-Architect/learn-mcp/actions/workflows/ci.yml) [![MIT](https://img.shields.io/badge/license-MIT-166534)](LICENSE) ![TypeScript](https://img.shields.io/badge/TypeScript-155e75) ![Cloudflare Workers](https://img.shields.io/badge/Cloudflare%20Workers-155e75)
+
+## Explore the implementation
+
+Start with the verification matrix, then compare the first tool with the final Stockroom app. This is a learner implementation in a Panaversity course fork. The upstream curriculum remains intact.
+
+[Inspect CI runs](https://github.com/Sohail-AI-Architect/learn-mcp/actions) · [First implementation](step-01-hello-world/)
+
+### Verify the first tool locally
+
+Use Node.js 24. The first step runs without provider credentials.
+
+~~~sh
+cd step-01-hello-world
+npm ci
+npm run typecheck
+npm test
+~~~
+
 ## What I built
 
 I completed all 21 build steps (`step-01` through `step-21`), each in its own self-contained project folder and deployed as its own Worker (`learn-mcp-step-01` … `learn-mcp-step-21`). Steps 22–24 contain the exam-preparation notes and fixed practice mocks.
