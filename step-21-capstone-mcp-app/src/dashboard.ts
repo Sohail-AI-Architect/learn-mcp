@@ -1000,16 +1000,6 @@ export async function buildDashboard(
     }
   }
 
-  const totalsForText = widgets.some((widget) => widget.type === "kpi")
-    ? undefined
-    : await readTotals(tx, filter);
-  const firstKpi = widgets.find((widget): widget is Extract<DashboardWidget, { type: "kpi" }> => widget.type === "kpi");
-  const headline = firstKpi
-    ? `${firstKpi.items[0]?.label}: ${firstKpi.items[0]?.value}`
-    : totalsForText
-      ? `Orders: ${totalsForText.order_count}, revenue: $${totalsForText.revenue.toFixed(2)}`
-      : `${filters.period_label}`;
-
   return {
     intent: input.intent,
     title: intentTitle(input.intent, filters.period_label),

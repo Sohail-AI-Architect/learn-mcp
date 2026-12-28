@@ -1,11 +1,10 @@
 import { McpServer } from "@modelcontextprotocol/server";
 import { registerAppTool } from "@modelcontextprotocol/ext-apps/server";
 import { AsyncLocalStorage } from "node:async_hooks";
-import type { DbClient as Client } from "./db.ts";
 import { z } from "zod";
 import { getTenant } from "./context";
 import { isForbidden, requireRole, withTenant, tenantKey, tenantObjectName, type DbEnv } from "./tenant";
-import type { UserState, DraftOrder } from "./user-state";
+import type { UserState } from "./user-state";
 import { ensureSeed } from "./seed";
 import {
   BUSINESS_QUESTIONS,
@@ -30,7 +29,7 @@ import { enqueueOutboxEvent, listRecentEventsForTenant, newEventId, type EventEn
 import { sealConfirmation, verifyConfirmation, markUntrustedText, sanitizeAuditMeta } from "./security.ts";
 import { logEvent } from "./observability.ts";
 import { toEnvelope } from "./tenant";
-import { getCompanyPlan, planForName, monthKey, billingPortalOrUpgradeMessage, createStripeCheckoutSession, priceIdForPlan, recordCheckoutSession, type PlanName } from "./billing.ts";
+import { getCompanyPlan, planForName, monthKey, createStripeCheckoutSession, priceIdForPlan, recordCheckoutSession, type PlanName } from "./billing.ts";
 import type { BillingUsage } from "./billing-usage.ts";
 import { registerInventoryTools } from "./inventory-tools.ts";
 
@@ -2151,7 +2150,7 @@ function getBillingStub() {
   const env = getEnv() as any;
   const ns = env.BILLING_USAGE as DurableObjectNamespace<BillingUsage> | undefined;
   if (!ns) return null;
-  const name = "org:" + tenant.orgId; // company ID only
+  const name = tenantKey(tenant); // company ID only
   return { stub: ns.get(ns.idFromName(name)), env, tenant };
 }
 

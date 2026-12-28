@@ -108,6 +108,11 @@ jobs:
         if: ${{ !cancelled() }}
         run: npm run arch:check --if-present
 
+      - name: Database migrations, integration tests and tenant isolation
+        if: ${{ !cancelled() && hashFiles(format('{0}/tests-db/*.test.ts', matrix.step)) != '' }}
+        timeout-minutes: 8
+        run: bash ../scripts/test-postgres.sh
+
   advisories:
     name: Production dependencies
     runs-on: ubuntu-latest

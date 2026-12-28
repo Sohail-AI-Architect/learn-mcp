@@ -1,11 +1,10 @@
 import { McpServer } from "@modelcontextprotocol/server";
 import { registerAppTool } from "@modelcontextprotocol/ext-apps/server";
 import { AsyncLocalStorage } from "node:async_hooks";
-import type { DbClient as Client } from "./db.ts";
 import { z } from "zod";
 import { getTenant } from "./context";
 import { isForbidden, requireRole, withTenant, tenantKey, tenantObjectName, type DbEnv } from "./tenant";
-import type { UserState, DraftOrder } from "./user-state";
+import type { UserState } from "./user-state";
 import { ensureSeed } from "./seed";
 import {
   BUSINESS_QUESTIONS,

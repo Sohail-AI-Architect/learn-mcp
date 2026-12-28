@@ -1,4 +1,3 @@
-import { createHash } from "node:crypto";
 import { Client } from "pg";
 
 /**

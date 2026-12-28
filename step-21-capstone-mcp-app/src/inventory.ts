@@ -1,3 +1,4 @@
+import { tenantIdSql } from "./db.ts";
 import type { Client } from "pg";
 
 export type InventoryProduct = { product_id: string; sku: string; name: string; supplier_id: string; supplier_name: string; reorder_point: number; reorder_qty: number; unit_cost: number; on_hand: number };
@@ -70,7 +71,7 @@ export async function createPurchaseOrder(client: Client, args: { supplier_id: s
   const poId = `po-${Date.now().toString(36)}-${Math.random().toString(36).slice(2,7)}`;
   await client.query(
     `insert into inventory_purchase_orders (org_id,po_id,supplier_id,status,created_by,note)
-     values (current_setting('app.tenant_id', true), $1,$2,'submitted',$3,$4)`,
+     values (${tenantIdSql}, $1,$2,'submitted',$3,$4)`,
     [poId, args.supplier_id, args.created_by ?? null, args.note ?? null]
   );
   for (const item of args.items) {
@@ -78,7 +79,7 @@ export async function createPurchaseOrder(client: Client, args: { supplier_id: s
     if (!prod.rows[0]) throw new Error(`Product ${item.product_id} not found for supplier ${args.supplier_id}.`);
     await client.query(
       `insert into inventory_purchase_order_items (org_id,po_id,product_id,quantity,unit_cost)
-       values (current_setting('app.tenant_id', true), $1,$2,$3,$4)`,
+       values (${tenantIdSql}, $1,$2,$3,$4)`,
       [poId, item.product_id, item.quantity, prod.rows[0].unit_cost]
     );
   }
@@ -92,12 +93,12 @@ export async function receiveStock(client: Client, args: { product_id: string; q
   const movementId = `mov-${Date.now().toString(36)}-${Math.random().toString(36).slice(2,7)}`;
   await client.query(
     `insert into inventory_stock_movements (org_id,movement_id,product_id,delta,reason)
-     values (current_setting('app.tenant_id', true), $1,$2,$3,$4)`,
+     values (${tenantIdSql}, $1,$2,$3,$4)`,
     [movementId, args.product_id, args.quantity, args.reason]
   );
   await client.query(
     `insert into inventory_stock_levels (org_id,product_id,on_hand,updated_at)
-     values (current_setting('app.tenant_id', true), $1,$2,now())
+     values (${tenantIdSql}, $1,$2,now())
      on conflict (org_id,product_id) do update set on_hand = inventory_stock_levels.on_hand + excluded.on_hand, updated_at=now()`,
     [args.product_id, args.quantity]
   );

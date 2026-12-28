@@ -70,3 +70,5 @@ export async function forTenant<T>(
     throw error;
   }
 }
+// A fixed SQL expression. Reads the context set by forTenant in this transaction.
+export const tenantIdSql = "current_setting('app.tenant_id', true)";

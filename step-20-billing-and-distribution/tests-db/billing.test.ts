@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Client } from "pg";
-import { applyStripeEvent, getCompanyPlan, planForName, recordCheckoutSession } from "../src/billing.ts";
+import { applyStripeEvent, getCompanyPlan, recordCheckoutSession } from "../src/billing.ts";
 import { withPgClient, forTenant } from "../src/db.ts";
 
 const connectionString = process.env.TEST_DATABASE_URL ?? "";

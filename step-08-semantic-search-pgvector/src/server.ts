@@ -1,6 +1,5 @@
 import { McpServer } from "@modelcontextprotocol/server";
 import { AsyncLocalStorage } from "node:async_hooks";
-import type { Client } from "pg";
 import { z } from "zod";
 import { getTenant } from "./context";
 import { isForbidden, requireRole, withTenant, tenantKey, type DbEnv } from "./tenant";
