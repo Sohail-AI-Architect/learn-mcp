@@ -1,5 +1,5 @@
 import { tenantIdSql } from "./db.ts";
-import type { Client } from "pg";
+import type { DbClient as Client } from "./db.ts";
 
 export type InventoryProduct = { product_id: string; sku: string; name: string; supplier_id: string; supplier_name: string; reorder_point: number; reorder_qty: number; unit_cost: number; on_hand: number };
 export type StockMovement = { movement_id: string; product_id: string; delta: number; reason: string; created_at: string };

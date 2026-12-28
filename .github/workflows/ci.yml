@@ -48,6 +48,10 @@ jobs:
         with:
           node-version: "22"
       - run: node --test scripts/staging-smoke.test.mjs
+      - name: Readiness self-tests
+        run: |
+          python3 skills/work-checker/scripts/check.py selftest
+          python3 skills/practice-questions/scripts/practice.py selftest
 
   steps-matrix:
     name: ${{ matrix.step }}
@@ -123,6 +127,12 @@ jobs:
       - name: Unit tests (no .dev.vars or live databases)
         if: ${{ !cancelled() }}
         run: ./node_modules/.bin/vitest run
+
+      - name: Validate evaluation cases without model access
+        if: ${{ !cancelled() }}
+        run: |
+          npm run evals --if-present -- --dry
+          npm run eval:dashboard --if-present -- --check
 
       - name: Check architecture where implemented
         if: ${{ !cancelled() }}

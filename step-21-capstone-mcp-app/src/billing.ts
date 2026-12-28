@@ -1,4 +1,4 @@
-import type { Client } from "pg";
+import type { DbClient as Client } from "./db.ts";
 import { forTenant, withPgClient } from "./db.ts";
 
 export type PlanName = "free" | "pro" | "team";

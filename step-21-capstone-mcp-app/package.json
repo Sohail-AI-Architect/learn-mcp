@@ -32,7 +32,7 @@
     "prebuild": "npm run build:widgets",
     "predeploy": "npm run build:widgets",
     "arch:check": "bash scripts/check-architecture.sh",
-    "evals": "node --import tsx scripts/run-evals.ts",
+    "evals": "node --experimental-strip-types scripts/run-evals.ts",
     "eval:dashboard": "node --experimental-strip-types scripts/run-dashboard-evals.ts",
     "check": "npm run typecheck && npm test && npm run arch:check",
     "deploy:staging": "cf deploy --mode staging",

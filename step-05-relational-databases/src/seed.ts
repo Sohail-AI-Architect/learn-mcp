@@ -1,4 +1,4 @@
-import type { Client } from "pg";
+import type { DbClient as Client } from "./db.ts";
 
 /**
  * Copies the demo company's sales dataset into another company's org_id.

@@ -1,4 +1,5 @@
 import { Client, type ClientConfig } from "pg";
+export type DbClient = Client;
 
 /**
  * One place that opens Postgres connections, so every Client gets the same
