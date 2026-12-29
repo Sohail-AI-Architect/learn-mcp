@@ -29,7 +29,7 @@ export function target(env) {
     const host = env["NEON_" + tier.toUpperCase() + "_HOST"];
     const password = env["NEON_" + tier.toUpperCase() + "_PASSWORD"];
     requireCheck(/^ep-[a-z0-9-]+(?:\.c-\d+)?\.ap-southeast-1\.aws\.neon\.tech$/.test(host)
-      && !host.includes("-pooler.") && password?.length >= 16, tier + " direct Singapore origin");
+      && !host.includes("-pooler.") && password?.length >= 24, tier + " direct Singapore origin");
     return { host, port: 5432, database: "stockroom-staging-" + tier, user: role, password };
   });
   requireCheck(databases[0].host !== databases[1].host &&
@@ -47,7 +47,7 @@ export async function verifyDatabase(connection, index) {
     await client.query("BEGIN READ ONLY");
     const one = async (sql, args) => (await client.query(sql, args)).rows[0];
     const r = await one("SELECT current_database() AS db,current_user AS who, " +
-      "NOT (rolsuper OR rolbypassrls OR rolcreaterole OR rolcreatedb) AS restricted " +
+      "rolcanlogin AND NOT (rolsuper OR rolbypassrls OR rolcreaterole OR rolcreatedb OR rolinherit OR rolreplication) AS restricted " +
       "FROM pg_roles WHERE rolname=current_user");
     requireCheck(r.db === connection.database && r.who === role && r.restricted, tier + " role");
     const context = id => client.query("SELECT set_config('app.tenant_id',$1,true)", [id]);
