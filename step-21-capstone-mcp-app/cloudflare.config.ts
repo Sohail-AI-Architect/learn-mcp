@@ -1,9 +1,11 @@
 import { bindings, defineConfig, exports, triggers } from "cf/config";
 
+import { stagingAccount, stagingOrigin, worker } from "./scripts/staging-target.ts";
+
 // Modes: dev / staging / production (select with: cf deploy --mode <mode>).
 const MODES = {
   dev:        { name: "learn-mcp-step-21-dev",     url: "http://localhost:8787" },
-  staging:    { name: "learn-mcp-step-21-staging",  url: "https://learn-mcp-step-21-staging.raziasohail1987.workers.dev" },
+  staging:    { name: worker, get url() { return stagingOrigin(process.env.MCP_STAGING_SUBDOMAIN_21); } },
   production: { name: "learn-mcp-step-21",          url: "https://learn-mcp-step-21.raziasohail1987.workers.dev" },
 } as const;
 const production = {
@@ -20,7 +22,7 @@ function stagingResources() {
     hyperdriveShared: process.env.STAGING_HYPERDRIVE_SHARED,
     hyperdriveDedicated: process.env.STAGING_HYPERDRIVE_DEDICATED,
   };
-  const reserved = Object.values(production);
+  const reserved = [...Object.values(production), "9321e59ccf7d481c9d4e4dfd0edf7496"];
   const seen = new Set<string>();
   for (const [key, value] of Object.entries(ids)) {
     const format = key === "d1Id" ? /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/ : /^[a-f0-9]{32}$/;
@@ -38,6 +40,7 @@ export default defineConfig(({ mode: requested }) => {
   const cfg = MODES[mode];
   const RES = mode === "staging" ? stagingResources() : production;
   return {
+    ...(mode === "staging" ? { accountId: stagingAccount(process.env.CLOUDFLARE_ACCOUNT_ID) } : {}),
     worker: {
       name: cfg.name,
       compatibilityDate: "2026-12-16",
@@ -69,10 +72,13 @@ export default defineConfig(({ mode: requested }) => {
         BETTER_AUTH_SECRET: bindings.secret(),
         BETTER_AUTH_URL: bindings.text(cfg.url),
         CONFIRMATION_SECRET: bindings.secret(),
-        STRIPE_SECRET_KEY: bindings.secret(),
-        STRIPE_WEBHOOK_SECRET: bindings.secret(),
-        STRIPE_PRICE_PRO: bindings.secret(),
-        STRIPE_PRICE_TEAM: bindings.secret(),
+        // The isolated inventory pilot has no Stripe integration.
+        ...(mode === "staging" ? {} : {
+          STRIPE_SECRET_KEY: bindings.secret(),
+          STRIPE_WEBHOOK_SECRET: bindings.secret(),
+          STRIPE_PRICE_PRO: bindings.secret(),
+          STRIPE_PRICE_TEAM: bindings.secret(),
+        }),
       },
     },
   };

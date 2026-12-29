@@ -20,6 +20,7 @@ export default defineConfig({
     alias: [{ find: /^pg$/, replacement: pgStub }],
   },
   test: {
-    exclude: ["**/node_modules/**", "**/dist/**", "tests-db/**", "test/tenancy/**"],
+    // The operator suite uses node:test and the local filesystem in the CI readiness job.
+    exclude: ["scripts/staging-control.test.mjs", "**/node_modules/**", "**/dist/**", "tests-db/**", "test/tenancy/**"],
   },
 });

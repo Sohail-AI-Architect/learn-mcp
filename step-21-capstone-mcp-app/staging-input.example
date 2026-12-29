@@ -1,0 +1,8 @@
+# Copy to staging.vars.tmp. Only the new Cloudflare account and direct Neon staging logins.
+CLOUDFLARE_ACCOUNT_ID=
+MCP_STAGING_SUBDOMAIN_21=
+CLOUDFLARE_API_TOKEN=
+NEON_SHARED_HOST=
+NEON_SHARED_PASSWORD=
+NEON_DEDICATED_HOST=
+NEON_DEDICATED_PASSWORD=
