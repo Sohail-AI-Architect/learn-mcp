@@ -11,9 +11,10 @@
 ## Staging
 
 - [ ] Confirm all [staging prerequisites](../STAGING.md) and verify physical database isolation.
-- [ ] Run the opt-in CI smoke job against the chosen staging Worker on the merged revision.
-- [ ] Deploy staging: `npm run deploy:staging` (or CI prebuilt deploy).
+- [ ] Follow the [isolated account setup](STAGING-ACCOUNT.md) and run `npm run staging:provision` then `npm run staging:check`.
+- [ ] Deploy the approved main revision with `npm run deploy:staging`.
 - [ ] Run smoke test: `npm run smoke:staging`.
+- [ ] Verify the new account label, customer variables and short-lived OAuth tokens. Run the opt-in Step 21 CI smoke job on that same main revision.
 - [ ] Run cross-client manual test plan against staging for changed areas.
 - [ ] Run evals against staging (export staging-only `MCP_EVAL_TOKEN`, `MCP_URL` and a private `ANTHROPIC_API_KEY`, then run `npm run evals`); block release if pass rate drops.
 - [ ] Check `cf observability tail learn-mcp-step-21-staging` for errors during smoke.

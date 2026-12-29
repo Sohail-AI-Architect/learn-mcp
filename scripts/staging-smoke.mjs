@@ -21,7 +21,11 @@ export async function smoke(env, send = fetch) {
   check(TOKEN_A && TOKEN_B && TOKEN_A !== TOKEN_B, "two staging tokens");
   check([CUSTOMER_A, CUSTOMER_B].every(x => typeof x === "string" && /^[\w-]{1,64}$/.test(x))
     && CUSTOMER_A !== CUSTOMER_B, "two distinct fixture customers");
-  const origin = "https://learn-mcp-step-" + STEP + "-staging.raziasohail1987.workers.dev";
+  // Once this environment belongs to Step 21, never send its credentials to a legacy step.
+  check(STEP === "21" || !env.MCP_STAGING_SUBDOMAIN_21, "staging credential scope");
+  const origin = STEP === "21"
+    ? (await import("../step-21-capstone-mcp-app/scripts/staging-target.ts")).stagingOrigin(env.MCP_STAGING_SUBDOMAIN_21)
+    : "https://learn-mcp-step-" + STEP + "-staging.raziasohail1987.workers.dev";
   const request = (path, init = {}) => send(origin + path, {
     ...init, redirect: "error", signal: AbortSignal.timeout(12000),
   });

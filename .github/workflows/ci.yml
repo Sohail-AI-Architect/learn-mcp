@@ -54,6 +54,7 @@ jobs:
         with:
           node-version: "24"
       - run: node --test scripts/staging-smoke.test.mjs
+      - run: node --test step-21-capstone-mcp-app/scripts/staging-control.test.mjs
       - name: Readiness self-tests
         run: |
           node --version
@@ -134,6 +135,17 @@ jobs:
             fi
           fi
 
+      - name: Build isolated Step 21 staging bundle with disposable binding IDs
+        if: matrix.step == 'step-21-capstone-mcp-app'
+        run: |
+          export MCP_STAGING_SUBDOMAIN_21=isolated-pilot
+          export CLOUDFLARE_ACCOUNT_ID="$(openssl rand -hex 16)"
+          export STAGING_D1_ID="$(node -p 'crypto.randomUUID()')"
+          export STAGING_KV_ID="$(openssl rand -hex 16)"
+          export STAGING_HYPERDRIVE_SHARED="$(openssl rand -hex 16)"
+          export STAGING_HYPERDRIVE_DEDICATED="$(openssl rand -hex 16)"
+          ./node_modules/.bin/cf build --mode staging
+
       - name: Unit tests (no .dev.vars or live databases)
         if: ${{ !cancelled() }}
         run: ./node_modules/.bin/vitest run
@@ -194,6 +206,7 @@ jobs:
         run: node scripts/staging-smoke.mjs
         env:
           STEP: ${{ inputs.step }}
+          MCP_STAGING_SUBDOMAIN_21: ${{ vars.MCP_STAGING_SUBDOMAIN_21 }}
           TOKEN_A: ${{ secrets.MCP_STAGING_TOKEN_A }}
           TOKEN_B: ${{ secrets.MCP_STAGING_TOKEN_B }}
           CUSTOMER_A: ${{ vars.MCP_STAGING_CUSTOMER_A }}

@@ -2,9 +2,13 @@
 
 The CI job verifies an existing Worker. It never deploys, changes bindings or runs a production smoke test. The staging job is disabled on pull requests and pushes.
 
-## Prepare a test deployment
+## Step 21 on a separate Free account
 
-1. Choose step 18, 19, 20 or 21. Use a staging-only Worker, D1 database, KV namespace, queues, dead-letter queues, Workflow and Durable Objects. Use new Hyperdrive configs for **two separate test databases**. Confirm their actual origins in Cloudflare and Neon. Different IDs alone cannot prove database separation. Do not reuse resources from any production step.
+Use [the Step 21 account setup](step-21-capstone-mcp-app/STAGING-ACCOUNT.md) and its guarded commands. Step 21 has a separate account ID and a protected workers.dev label. The four binding IDs are resolved from the new account at deployment. Keep Step 21 credentials separate from earlier steps.
+
+## Prepare a test deployment for steps 18–20
+
+1. Choose step 18, 19 or 20. Use a staging-only Worker, D1 database, KV namespace, queues, dead-letter queues, Workflow and Durable Objects. Use new Hyperdrive configs for **two separate test databases**. Confirm their actual origins in Cloudflare and Neon. Different IDs alone cannot prove database separation. Do not reuse resources from any production step.
 2. Export `STAGING_D1_ID`, `STAGING_KV_ID`, `STAGING_HYPERDRIVE_SHARED` and `STAGING_HYPERDRIVE_DEDICATED` for that step. The mode callback rejects missing IDs, duplicates and reuse of the same step's production IDs. Run `npm ci`, `npm run build:widgets` and `./node_modules/.bin/cf build --mode staging` in the step. Inspect the selected names before deploying separately through your release process.
 3. Apply the step's D1 and PostgreSQL migrations only to those test services. Use a restricted connector with row-level security. Set independent auth and confirmation secrets and use test-mode payment credentials where applicable. Never copy production tokens or use production for a fallback.
 4. Create two synthetic companies, one shared and one dedicated, with different users. Give each a unique customer ID and at least one order. Use distinct IDs without a shared substring, for example `cedar-31` and `maple-82`. Obtain short-lived staging bearer tokens through the normal OAuth flow. Use accounts limited to these test companies.
