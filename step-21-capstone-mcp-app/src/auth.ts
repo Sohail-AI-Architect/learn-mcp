@@ -159,26 +159,14 @@ function buildAuth(env: AuthEnv, baseURL: string, secret: string) {
   });
 }
 
-/**
- * Build (or reuse) the Better Auth instance for this Worker isolate.
- * The instance is cached per (baseURL, secret, D1 binding) to avoid re-building
- * plugins on every request, which would add avoidable CPU overhead on the
- * Workers 10ms limit. No per-request user/session data is cached here.
- */
-
-let cached:
-  | { key: string; db: D1Database; auth: ReturnType<typeof buildAuth> }
-  | null = null;
+// Better Auth starts an asynchronous $context on construction. Workers can
+// discard pending work when a request ends, so never share it across requests.
 export function createAuth(env: AuthEnv) {
   // Trim defensively: a trailing \r or \n from shell piping would corrupt
   // discovery URLs and break OAuth redirects.
   const baseURL = env.BETTER_AUTH_URL.trim();
   const secret = env.BETTER_AUTH_SECRET.trim();
-  const key = `${baseURL}\0${secret}`;
-  if (cached && cached.key === key && cached.db === env.DB) return cached.auth;
-  const auth = buildAuth(env, baseURL, secret);
-  cached = { key, db: env.DB, auth };
-  return auth;
+  return buildAuth(env, baseURL, secret);
 }
 
 export type AppAuth = ReturnType<typeof createAuth>;

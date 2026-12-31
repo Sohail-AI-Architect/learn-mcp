@@ -393,8 +393,6 @@ export default {
         env.EVENTS_QUEUE && env.SALES_REPORT && env.BILLING_USAGE);
       return new Response(null, { status: ready ? 204 : 503, headers: { "cache-control": "no-store" } });
     }
-    const auth = createAuth(env);
-
     // Self-contained sign-in / consent pages for the OAuth flow.
     if (request.method === "GET" && url.pathname === "/sign-in") {
       const oauthQuery = url.search.slice(1);
@@ -425,11 +423,13 @@ export default {
         return htmlResponse(renderAcceptInvitationPage(id));
       }
       if (request.method === "POST") {
-        return handleAcceptInvitation(request, env, auth, id);
+        return handleAcceptInvitation(request, env, createAuth(env), id);
       }
       return new Response("Method not allowed", { status: 405 });
     }
 
+    // Static pages and webhooks must not launch unused async auth setup.
+    const auth = createAuth(env);
     // Protected MCP resource. requireMcpAuth verifies the bearer token.
     if (url.pathname === "/mcp") {
       const protectedHandler = requireMcpAuth(auth, async (authedRequest, accessTokenClaims) => {

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { env } from "cloudflare:test";
 import worker from "../src/index";
+import { createAuth } from "../src/auth";
 import { createCimdFetch } from "../src/cimd-fetch";
 import type { Identity } from "../src/identity";
 import { requireRole } from "../src/identity";
@@ -73,6 +74,26 @@ async function rpc(payload: unknown, token?: string) {
 }
 
 describe("auth guardrails", () => {
+  it("isolates auth initialization when requests reuse the same D1 binding", async () => {
+    const bindings = getEnv();
+    const first = createAuth(bindings);
+    const second = createAuth(bindings);
+    await Promise.all([first.$context, second.$context]);
+    expect(first.$context).not.toBe(second.$context);
+  });
+
+  it("serves static OAuth pages without starting Better Auth", async () => {
+    const bindings = getEnv();
+    Object.defineProperty(bindings, "BETTER_AUTH_SECRET", {
+      get() { throw new Error("Static page attempted to initialize auth"); },
+    });
+    for (const path of ["/sign-in", "/consent", "/accept-invitation?id=test"]) {
+      const response = await worker.fetch(new Request(new URL(path, ENDPOINT)), bindings, {} as ExecutionContext);
+      expect(response.status).toBe(200);
+      expect(response.headers.get("content-security-policy")).toContain("connect-src 'self'");
+    }
+  });
+
   it("returns 401 with WWW-Authenticate discovery info when token is missing", async () => {
     const { res } = await rpc({ jsonrpc: "2.0", id: 1, method: "tools/list", params: {} });
     expect(res.status).toBe(401);
