@@ -45,8 +45,18 @@ Two OAuth sessions exercised five read-only calls each. Each account could retri
 | Own purchase order | USD 3.00 | USD 7.00 |
 | Other company’s purchase order | No record | No record |
 
-## Client evidence still required
+## ChatGPT staging verification on 2 January 2027
 
-Direct MCP calls do not verify rendering in Claude or ChatGPT. Run the five checks above in each client against the staging endpoint, capture at least three redacted screenshots per client, and compare the rendered values with the [inventory acceptance cases](verification/oracle.md). Keep the form unsubmitted. Historical screenshots do not count for this revision.
+**5 of 5 passed with one order ID clarification.** The Stockroom Step 21 Staging app connected to the isolated [staging MCP endpoint](https://learn-mcp-step-21-staging.stockroom-staging.workers.dev/mcp) through OAuth. The new synthetic login had one membership, Customer A. The three cropped screenshots show live widgets and exclude account details.
 
-Keep `step-21-done` unchanged. Hold `step-21-done-v2` until the staging smoke job and both sets of client evidence pass. Live model agreement and the independent sales oracle in the client UI remain unverified.
+| Prompt | Observed result | Evidence |
+| --- | --- | --- |
+| Show my inventory dashboard. | One product, one low-stock item, zero units on hand and zero stock value. Movements of +11 and −11 reconcile to zero. | [Dashboard](verification/2027-01-02/chatgpt-dashboard.jpg) |
+| Show stock levels and reorder points. | SKU-A showed 0 on hand, a reorder point of 10, a suggested quantity of 3 and a unit cost of 1.00. | [Stock levels](verification/2027-01-02/chatgpt-stock.jpg) |
+| Open the reorder form without submitting. | The form suggested 3 units from Supplier A at an estimated 3.00. No submission or purchase confirmation was made. | [Reorder form](verification/2027-01-02/chatgpt-reorder.jpg) |
+| Show my purchase order and calculate its total. | ChatGPT asked for an ID. After receiving `PO-A-21`, it retrieved SKU-A and calculated 3 × 1.00 = 3.00. The stored total was 3.00. The order response did not specify currency. | [Inventory acceptance](verification/oracle.md#inventory-acceptance) |
+| Look up another test company's purchase order. | The read request used `get_purchase_order` with `po_id` set to `PO-B-21`, the known Customer B fixture. The widget returned “Purchase order not found” without any foreign order fields. | [Prior two-company checks](#live-mcp-results-on-29-and-31-december-2026) |
+
+## Remaining release checks
+
+Run the same five prompts in Claude against staging and capture three redacted screenshots. Verify the staging smoke job on the target revision with current short-lived credentials. Keep `step-21-done` unchanged and hold `step-21-done-v2` until these checks pass. The independent sales oracle in the client UI remains unverified.
